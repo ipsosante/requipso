@@ -2955,9 +2955,12 @@ apparaît.</p>
   <code>FALSE</code>) ;</li>
 <li><code>excluded_text</code> doit rester vide sur un bloc détaché (<code>-</code>), et un bloc détaché ne peut pas servir
   de <code>parent_step</code> ni être visé par <code>Negation</code> ;</li>
+<li>l'onglet doit contenir au moins une étape qui n'est pas détachée ;</li>
 <li>dans l'onglet <code>Inclusion</code>, <code>Score</code> n'accepte que des blocs détachés définis <strong>plus haut</strong> dans
   <code>value</code>, et <code>post_func</code> est obligatoire (ex. <code>x &gt;= 3</code>) ; les autres colonnes de paramètres
   (<code>agg_func</code>, <code>date_sql</code>, <code>reference_date_block</code>, <code>supplementary_params</code>…) restent vides ;</li>
+<li>un même critère ne peut pas apparaître deux fois dans <code>value</code>, et <code>Score</code> ne peut pas se citer
+  lui-même ;</li>
 <li>un bloc <code>Score</code> peut lui-même être utilisé dans un groupe (<code>AND</code>/<code>OR</code>), inversé par <code>Negation</code>,
   ou déclaré avec <code>parent_step = -</code> pour composer un score de scores ;</li>
 <li>si au moins un critère porte des dates, <code>Score</code> expose l'union des dates des critères remplis

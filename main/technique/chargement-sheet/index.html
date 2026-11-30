@@ -2689,7 +2689,11 @@ sous-blocs s'appellent <code>&lt;nom&gt;_&lt;i&gt;</code>.</p>
    au format <code>%d/%m/%Y</code>.</li>
 <li>Pour chaque groupe : construction du bloc, puis
    <code>pipeline.add_step(block, text=..., excluded_text=..., parent_step=...)</code>.</li>
+<li>Si aucun groupe n'a été ajouté au graphe (tous détachés), <code>build()</code> lève
+   <code>Pipeline has no inclusion steps</code>.</li>
 </ol>
+<p><code>add_step</code> refuse un nom déjà pris (étape ou bloc détaché), un <code>parent_step</code> sur la première étape,
+un <code>parent_step</code> inconnu ou désignant un bloc détaché.</p>
 <h3 id="branche-sinon-negation">Branche « sinon » : <code>Negation</code><a class="headerlink" href="#branche-sinon-negation" title="Permanent link">&para;</a></h3>
 <p><code>Negation</code> n'est pas un <code>TableBlock</code> et n'est pas dans le registre. Quand la première ligne d'un
 groupe a <code>block_type = Negation</code> (<code>NEGATION_BLOCK_TYPE</code>), <code>build()</code> appelle <code>build_negation(group,
@@ -2714,7 +2718,8 @@ pas <code>last_addded_step</code>, n'apparaît pas dans le flowchart et refuse <
 <ul>
 <li>il lit la liste des <code>block_name</code> dans <code>value</code> (séparés par <code>|</code>, <code>,</code> ou liste JSON/Python) et la
   condition optionnelle dans <code>post_func</code> (obligatoire en inclusion et dans les groupes <code>AND</code>/<code>OR</code>),
-  et refuse toute autre colonne de paramètre ;</li>
+  et refuse toute autre colonne de paramètre ; <code>Score.__init__</code> refuse une liste vide, un doublon et
+  un bloc portant le nom du <code>Score</code> ;</li>
 <li>dans <code>Inclusion</code>, seuls les blocs détachés (<code>pipeline.detached_blocks</code>) peuvent être cités — citer
   une étape du graphe lève une erreur pour éviter d'écraser ses résultats ;</li>
 <li>dans <code>Descriptive_table</code>, <code>Score</code> peut citer les blocs détachés de l'inclusion <strong>et</strong> les variables

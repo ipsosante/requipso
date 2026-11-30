@@ -826,6 +826,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#blocs-detaches-score-et-negation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blocs détachés, Score et Negation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parametres" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2492,6 +2503,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#blocs-detaches-score-et-negation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blocs détachés, Score et Negation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#parametres" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2567,6 +2589,10 @@ d'erreur.</p>
 <td>La date de B1 n'est pas au format <code>JJ/MM/AAAA</code>. Corrigez-la (ex. <code>31/12/2024</code>).</td>
 </tr>
 <tr>
+<td><code>Populations row not found in 'Project' row 2</code></td>
+<td>L'onglet n'a pas de ligne 2, ou rien après la colonne A. Ajoutez <code>Populations</code> en A2 et les noms en B2, C2…</td>
+</tr>
+<tr>
 <td><code>Expected cell A2 of 'Project' to be 'Populations'</code></td>
 <td>La cellule A2 doit contenir exactement <code>Populations</code>.</td>
 </tr>
@@ -2629,7 +2655,7 @@ d'erreur.</p>
 <td>Une variable de <code>Descriptive_table</code> porte le nom d'une étape d'<code>Inclusion</code>. Renommez la variable.</td>
 </tr>
 <tr>
-<td><code>Parent step None not found</code></td>
+<td><code>Parent step … not found</code></td>
 <td>Le <code>parent_step</code> ne correspond à aucune étape <strong>située plus haut</strong>. Vérifiez l'orthographe et l'ordre des lignes.</td>
 </tr>
 <tr>
@@ -2666,6 +2692,102 @@ d'erreur.</p>
 <tr>
 <td><code>Invalid expose_date_for_future_references … in block '…'</code></td>
 <td>Sur les lignes 2, 3… d'un groupe, la colonne doit être une case à cocher (<code>TRUE</code>/<code>FALSE</code>).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="blocs-detaches-score-et-negation">Blocs détachés, <code>Score</code> et <code>Negation</code><a class="headerlink" href="#blocs-detaches-score-et-negation" title="Permanent link">&para;</a></h2>
+<p>Voir <a href="../onglet-inclusion/#score">Score</a> et <a href="../onglet-inclusion/#negation">Negation</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause et solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Pipeline has no inclusion steps (all blocks have parent_step = '-')</code></td>
+<td>Toutes les lignes de <code>Inclusion</code> sont des blocs détachés. Il faut au moins une étape sans <code>-</code> dans <code>parent_step</code>.</td>
+</tr>
+<tr>
+<td><code>Parent step '…' is a detached block and cannot be used as a parent step</code></td>
+<td>Le <code>parent_step</code> désigne un bloc détaché (<code>-</code>), qui n'est pas dans le flowchart. Choisissez une étape du flowchart.</td>
+</tr>
+<tr>
+<td><code>'excluded_text' must be empty for detached blocks</code></td>
+<td>Un bloc détaché (<code>-</code>) n'a pas de boîte d'exclusion. Videz <code>excluded_text</code>.</td>
+</tr>
+<tr>
+<td><code>Score needs block names in 'value'</code></td>
+<td><code>value</code> est vide. Listez les critères, séparés par <code>|</code> ou <code>,</code>.</td>
+</tr>
+<tr>
+<td><code>block '…' not found — it must appear earlier in the sheet.</code></td>
+<td>Un nom de <code>value</code> (<code>Score</code>) ne correspond à aucun bloc défini plus haut. Vérifiez l'orthographe et l'ordre des lignes.</td>
+</tr>
+<tr>
+<td><code>'…' is an inclusion pipeline step and cannot be used in Score</code></td>
+<td><code>Score</code> cite une étape du flowchart. Mettez <code>-</code> dans le <code>parent_step</code> de ce critère pour en faire un bloc détaché.</td>
+</tr>
+<tr>
+<td><code>Score requires a boolean 'post_func' here</code></td>
+<td>Dans <code>Inclusion</code>, ou dans un groupe <code>AND</code>/<code>OR</code>, <code>Score</code> doit avoir une condition (ex. <code>x &gt;= 3</code>).</td>
+</tr>
+<tr>
+<td><code>Score only uses 'value' and 'post_func', leave empty: […]</code></td>
+<td>Videz les colonnes listées (<code>agg_func</code>, <code>date_sql</code>, <code>supplementary_params</code>…).</td>
+</tr>
+<tr>
+<td><code>Duplicate block '…' in Score '…'</code></td>
+<td>Le même critère apparaît deux fois dans <code>value</code>.</td>
+</tr>
+<tr>
+<td><code>Score '…' cannot reference a block with the same name</code></td>
+<td><code>Score</code> se cite lui-même dans <code>value</code>.</td>
+</tr>
+<tr>
+<td><code>Score '…': block '…' must produce a boolean column</code></td>
+<td>Un critère ne renvoie pas vrai/faux. Ajoutez une condition dans son <code>post_func</code> (ex. <code>x &gt;= 140</code>).</td>
+</tr>
+<tr>
+<td><code>Negation needs the step to negate in 'value'</code></td>
+<td><code>value</code> est vide. Indiquez le <code>block_name</code> de l'étape à inverser.</td>
+</tr>
+<tr>
+<td><code>step '…' not found — it must appear earlier in the sheet.</code></td>
+<td>L'étape citée dans <code>value</code> (<code>Negation</code>) n'existe pas ou est définie plus bas.</td>
+</tr>
+<tr>
+<td><code>the first step ('…') cannot be negated</code></td>
+<td>La première étape n'a pas de parent : rien à partager en deux branches.</td>
+</tr>
+<tr>
+<td><code>'…' is a detached block (parent_step = '-') and cannot be negated</code></td>
+<td>Seule une étape du flowchart peut être inversée.</td>
+</tr>
+<tr>
+<td><code>leave 'parent_step' empty, the parent of '…' ('…') is used</code></td>
+<td>Videz <code>parent_step</code> sur la ligne <code>Negation</code> : son parent est forcément celui de l'étape inversée.</td>
+</tr>
+<tr>
+<td><code>'excluded_text' must be empty for Negation</code></td>
+<td>Videz <code>excluded_text</code> sur la ligne <code>Negation</code>.</td>
+</tr>
+<tr>
+<td><code>step '…' is split into two branches, its 'excluded_text' must be empty</code></td>
+<td>L'étape inversée a un <code>excluded_text</code>. Videz-le : ses patients non retenus sont dans la branche « No ».</td>
+</tr>
+<tr>
+<td><code>Negation only uses 'value', leave empty: […]</code></td>
+<td>Videz les colonnes listées (<code>post_func</code>, <code>date_sql</code>, <code>supplementary_params</code>…).</td>
+</tr>
+<tr>
+<td><code>Negation cannot be grouped</code></td>
+<td>Une ligne <code>Negation</code> est suivie de lignes de continuation (<code>operator</code>). <code>Negation</code> s'utilise seule.</td>
+</tr>
+<tr>
+<td><code>Negation can only be used alone, in the 'Inclusion' sheet.</code></td>
+<td><code>Negation</code> est utilisée dans <code>Descriptive_table</code> ou dans un groupe <code>AND</code>/<code>OR</code> d'une autre étape.</td>
 </tr>
 </tbody>
 </table>
