@@ -2660,6 +2660,10 @@ l'onglet <code>Project</code>. Le résultat est écrit dans l'onglet <code>🔒 
 <p class="admonition-title">Référencer une étape d'inclusion</p>
 <p><code>reference_date_block</code> peut pointer vers une étape de l'onglet <code>Inclusion</code> (ex. la date du premier
 diagnostic) ou vers une variable définie plus haut dans cet onglet.</p>
+<p>De même, le bloc <a href="../onglet-inclusion/#score"><code>Score</code></a> peut compter des critères détachés
+(<code>parent_step = -</code>) définis dans l'onglet <code>Inclusion</code> ou des variables booléennes définies plus
+haut dans <code>Descriptive_table</code> : laissez <code>post_func</code> vide (ou <code>x</code>) avec <code>variable_type = numerical</code>
+pour obtenir le score brut, ou écrivez une condition (ex. <code>x &gt;= 3</code>) avec <code>variable_type = boolean</code>.</p>
 </div>
 <h2 id="choisir-variable_type-et-post_func">Choisir <code>variable_type</code> et <code>post_func</code><a class="headerlink" href="#choisir-variable_type-et-post_func" title="Permanent link">&para;</a></h2>
 <p>C'est le point qui demande le plus d'attention. Les valeurs par défaut des blocs sont pensées pour

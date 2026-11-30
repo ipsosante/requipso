@@ -2227,6 +2227,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#blocs-detaches-parent_step-et-score" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blocs détachés (parent_step = "-") et Score
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2531,6 +2542,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#blocs-detaches-parent_step-et-score" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blocs détachés (parent_step = "-") et Score
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2682,13 +2704,31 @@ pipeline)</code> au lieu de <code>build_block_for_group</code>. Il :</p>
 </ol>
 <p>Dans <code>build_block_from_row</code> (onglet <code>Descriptive_table</code>, ou ligne d'un groupe), <code>Negation</code> lève une
 erreur.</p>
+<h3 id="blocs-detaches-parent_step-et-score">Blocs détachés (<code>parent_step = "-"</code>) et <code>Score</code><a class="headerlink" href="#blocs-detaches-parent_step-et-score" title="Permanent link">&para;</a></h3>
+<p>Un groupe de l'onglet <code>Inclusion</code> dont <code>parent_step</code> vaut <code>"-"</code> (<code>DETACHED_PARENT_SENTINEL</code>) est
+construit normalement puis enregistré dans <code>pipeline.detached_blocks</code> via
+<code>pipeline.add_detached_block(block)</code> sans être ajouté au graphe <code>pipeline.steps</code>. Il ne modifie donc
+pas <code>last_addded_step</code>, n'apparaît pas dans le flowchart et refuse <code>excluded_text</code>.</p>
+<p><code>Score</code> (<code>SCORE_BLOCK_TYPE</code>) n'est pas un <code>TableBlock</code> mais est géré directement dans
+<code>build_block_from_row</code> via <code>build_score_from_row</code> :</p>
+<ul>
+<li>il lit la liste des <code>block_name</code> dans <code>value</code> (séparés par <code>|</code>, <code>,</code> ou liste JSON/Python) et la
+  condition optionnelle dans <code>post_func</code> (obligatoire en inclusion et dans les groupes <code>AND</code>/<code>OR</code>),
+  et refuse toute autre colonne de paramètre ;</li>
+<li>dans <code>Inclusion</code>, seuls les blocs détachés (<code>pipeline.detached_blocks</code>) peuvent être cités — citer
+  une étape du graphe lève une erreur pour éviter d'écraser ses résultats ;</li>
+<li>dans <code>Descriptive_table</code>, <code>Score</code> peut citer les blocs détachés de l'inclusion <strong>et</strong> les variables
+  définies plus haut dans l'onglet descriptif.</li>
+</ul>
 <h2 id="build_descriptive-le-tableau-descriptif"><code>build_descriptive()</code> : le tableau descriptif<a class="headerlink" href="#build_descriptive-le-tableau-descriptif" title="Permanent link">&para;</a></h2>
 <ol>
 <li><code>fetch_populations()</code> lit la ligne 2 de <code>Project</code> : A2 doit valoir <code>Populations</code>, les cellules
    suivantes non vides sont les noms de population.</li>
 <li>L'onglet <code>Descriptive_table</code> est lu et regroupé.</li>
-<li><code>built_blocks</code> est <strong>initialisé avec les étapes d'inclusion</strong> (<code>inclusion_pipeline.steps_names</code>) :
-   une variable peut donc utiliser une étape d'inclusion comme <code>reference_date_block</code>.</li>
+<li><code>built_blocks</code> est <strong>initialisé avec les étapes d'inclusion et les blocs détachés</strong>
+   (<code>inclusion_pipeline.steps_names</code> et <code>inclusion_pipeline.detached_blocks</code>) : une variable peut
+   donc utiliser une étape d'inclusion comme <code>reference_date_block</code>, et un <code>Score</code> peut compter des
+   critères détachés ou des variables descriptives antérieures.</li>
 <li>Chaque groupe est ajouté par <code>descriptive.add_row(step, variable_type, display_name, subsets)</code>.</li>
 </ol>
 <h2 id="le-hash-du-pipeline">Le hash du pipeline<a class="headerlink" href="#le-hash-du-pipeline" title="Permanent link">&para;</a></h2>

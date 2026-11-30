@@ -2544,6 +2544,11 @@
         +operator: list
         +expose_date_for_future_references: list~bool~
     }
+    class Score {
+        +blocks: list~BaseBlock~
+        +post_func: TransformFunc
+        +expose_date_for_future_references: list~bool~
+    }
     class Negation {
         +target: BaseBlock
     }
@@ -2555,22 +2560,26 @@
     }
     BaseBlock &lt;|-- TableBlock
     BaseBlock &lt;|-- CombinedBlock
+    BaseBlock &lt;|-- Score
     BaseBlock &lt;|-- Negation
     TableBlock --&gt; BlockConfig
     CombinedBlock o-- BaseBlock
+    Score o-- BaseBlock
     Negation --&gt; BaseBlock
     TableBlock &lt;|-- Age
     TableBlock &lt;|-- CIM10
     TableBlock &lt;|-- Consultations</code></pre>
 <ul>
 <li><strong><code>BaseBlock</code></strong> définit l'interface commune : <code>execute(data, reference_date, patient_ids) -&gt; Data</code>.
-  Pipelines et <code>CombinedBlock</code> ne manipulent que cette interface.</li>
+  Pipelines, <code>CombinedBlock</code> et <code>Score</code> ne manipulent que cette interface.</li>
 <li><strong><code>TableBlock[ParamsT]</code></strong> est la base des blocs concrets, qui lisent des tables brutes. Il est
   générique sur sa classe de paramètres : <code>class Age(TableBlock[AgeParams])</code>. C'est ce paramètre
   générique que lisent <code>PipelineBuilder</code> et <code>signature_exporter</code> pour savoir quels paramètres
   instancier.</li>
 <li><strong><code>CombinedBlock</code></strong> compose plusieurs blocs booléens avec <code>AND</code> / <code>OR</code>. Il peut contenir d'autres
-  <code>CombinedBlock</code>.</li>
+  <code>CombinedBlock</code> ou <code>Score</code>.</li>
+<li><strong><code>Score</code></strong> exécute plusieurs blocs booléens sur les mêmes <code>patient_ids</code>, compte combien sont
+  vrais par patient (<code>0..len(blocks)</code>), puis applique optionnellement <code>post_func</code> (ex. <code>x &gt;= 3</code>).</li>
 <li><strong><code>Negation</code></strong> est le complément d'une autre étape par rapport à son parent, pour les branches
   « sinon » (voir <a href="../pipeline/#branche-sinon-negation">Le pipeline</a>).</li>
 </ul>

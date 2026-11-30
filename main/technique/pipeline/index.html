@@ -2513,6 +2513,10 @@
 </table>
 <p>Les attributs de nœud <code>text</code>, <code>excluded_text</code> et, après exécution, <code>n</code> servent au dessin.
 <code>parent_of(step)</code> renvoie le parent d'une étape (<code>None</code> pour la racine).</p>
+<p><code>add_detached_block(block)</code> enregistre un bloc critère dans <code>detached_blocks</code> (hors graphe et hors
+flowchart) pour qu'un bloc <code>Score</code> puisse l'exécuter sur ses propres <code>patient_ids</code>. Les noms restent
+uniques sur l'ensemble <code>steps_names ∪ detached_blocks</code>, et un bloc détaché ne peut pas servir de
+<code>parent_step</code>.</p>
 <h2 id="branche-sinon-negation">Branche « sinon » : <code>Negation</code><a class="headerlink" href="#branche-sinon-negation" title="Permanent link">&para;</a></h2>
 <p><code>Negation(target, name)</code> (<code>requipso/pipes/base.py</code>) est un <code>BaseBlock</code> qui vaut vrai pour les patients
 reçus que <code>target</code> n'a pas retenus :</p>
@@ -2560,11 +2564,16 @@ Graphviz.</p>
 <li>un nœud virtuel <code>_source</code> (« Patients (n=…) ») au-dessus de la racine ;</li>
 <li>pour une étape avec <code>excluded_text</code>, un point invisible <code>_mid_&lt;id&gt;</code> est inséré sur l'arête entrante,
   et une boîte pointillée <code>_exc_&lt;id&gt;</code> (« Excluded … (n=parent − enfant) ») est placée au même rang ;</li>
-<li>plusieurs enfants d'un même parent sont placés côte à côte (<code>rank=same</code>).</li>
+<li>plusieurs enfants d'un même parent sont placés côte à côte (<code>rank=same</code>) ;</li>
+<li>une paire <code>target</code> / <code>Negation</code> de même parent est remplacée par un losange <code>_dec_&lt;id&gt;</code> portant le
+  <code>text</code> de <code>target</code>, avec deux sorties au même rang : « Yes (n=…) » à gauche (le nœud <code>target</code>) et
+  « No (n=…) » à droite (le nœud <code>Negation</code>). Les enfants de chaque branche partent de ces sorties.
+  Le <code>text</code> de l'étape <code>Negation</code> n'est pas affiché. <code>add_step</code> repère la paire via l'attribut de
+  nœud <code>negation_of</code> (la cible d'une <code>Negation</code>, sinon <code>None</code>).</li>
 </ul>
 <p><img alt="Exemple de flowchart" src="../../assets/consort_flowchart.png" width="420" /></p>
 <p>La fonction est indépendante de Requipso : elle accepte n'importe quel <code>nx.DiGraph</code> acyclique dont
-les nœuds ont des attributs <code>text</code>, <code>n</code> et <code>excluded_text</code>.</p>
+les nœuds ont des attributs <code>text</code>, <code>n</code>, <code>excluded_text</code> et, en option, <code>negation_of</code>.</p>
 
 
 

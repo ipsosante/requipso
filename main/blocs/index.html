@@ -2529,11 +2529,18 @@ réellement disponibles.</p>
 <td>Retourne les entités extraites des notes d'observations du patient correspondant à la regex ou à la pipe edsnlp spécifiée.</td>
 </tr>
 <tr>
-<td>Branches</td>
+<td>Branches et scores</td>
 <td><a href="../guide/onglet-inclusion/#negation"><code>Negation</code></a></td>
 <td>patient</td>
 <td>non</td>
 <td>Complément d'une étape : patients de l'étape parente non retenus par l'étape indiquée dans value. Permet de créer la branche « sinon ».</td>
+</tr>
+<tr>
+<td>Branches et scores</td>
+<td><a href="../guide/onglet-inclusion/#score"><code>Score</code></a></td>
+<td>patient</td>
+<td>non</td>
+<td>Compte le nombre de critères (blocs booléens) remplis par chaque patient. Utiliser post_func (ex. x &gt;= 3) pour filtrer sur un seuil, ou laisser post_func vide / à 'x' pour obtenir le score numérique.</td>
 </tr>
 </tbody>
 </table>
