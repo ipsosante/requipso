@@ -103,13 +103,33 @@ pipeline)` au lieu de `build_block_for_group`. Il :
 Dans `build_block_from_row` (onglet `Descriptive_table`, ou ligne d'un groupe), `Negation` lève une
 erreur.
 
+### Blocs détachés (`parent_step = "-"`) et `Score`
+
+Un groupe de l'onglet `Inclusion` dont `parent_step` vaut `"-"` (`DETACHED_PARENT_SENTINEL`) est
+construit normalement puis enregistré dans `pipeline.detached_blocks` via
+`pipeline.add_detached_block(block)` sans être ajouté au graphe `pipeline.steps`. Il ne modifie donc
+pas `last_addded_step`, n'apparaît pas dans le flowchart et refuse `excluded_text`.
+
+`Score` (`SCORE_BLOCK_TYPE`) n'est pas un `TableBlock` mais est géré directement dans
+`build_block_from_row` via `build_score_from_row` :
+
+- il lit la liste des `block_name` dans `value` (séparés par `|`, `,` ou liste JSON/Python) et la
+  condition optionnelle dans `post_func` (obligatoire en inclusion et dans les groupes `AND`/`OR`),
+  et refuse toute autre colonne de paramètre ;
+- dans `Inclusion`, seuls les blocs détachés (`pipeline.detached_blocks`) peuvent être cités — citer
+  une étape du graphe lève une erreur pour éviter d'écraser ses résultats ;
+- dans `Descriptive_table`, `Score` peut citer les blocs détachés de l'inclusion **et** les variables
+  définies plus haut dans l'onglet descriptif.
+
 ## `build_descriptive()` : le tableau descriptif
 
 1. `fetch_populations()` lit la ligne 2 de `Project` : A2 doit valoir `Populations`, les cellules
    suivantes non vides sont les noms de population.
 2. L'onglet `Descriptive_table` est lu et regroupé.
-3. `built_blocks` est **initialisé avec les étapes d'inclusion** (`inclusion_pipeline.steps_names`) :
-   une variable peut donc utiliser une étape d'inclusion comme `reference_date_block`.
+3. `built_blocks` est **initialisé avec les étapes d'inclusion et les blocs détachés**
+   (`inclusion_pipeline.steps_names` et `inclusion_pipeline.detached_blocks`) : une variable peut
+   donc utiliser une étape d'inclusion comme `reference_date_block`, et un `Score` peut compter des
+   critères détachés ou des variables descriptives antérieures.
 4. Chaque groupe est ajouté par `descriptive.add_row(step, variable_type, display_name, subsets)`.
 
 ## Le hash du pipeline

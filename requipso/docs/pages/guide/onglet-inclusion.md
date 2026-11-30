@@ -26,12 +26,12 @@ qu'une partie des patients de l'étape précédente.
 | --- | --- | --- |
 | `block_name` | Oui | Nom **unique** de l'étape. Il sert à y faire référence ailleurs (`parent_step`, `reference_date_block`, populations). Préférez des noms courts sans caractères spéciaux (ex. `adultes`, `diabete_t2`). |
 | `block_type` | Oui | Le bloc à utiliser, par ex. `Age`, `CIM10`, `Consultations`. Voir le [catalogue](../blocs/index.md). Une ligne sans `block_type` est ignorée. |
-| `parent_step` | Non | Le `block_name` de l'étape parente. **Vide = l'étape définie juste au-dessus dans la feuille.** Doit rester vide pour la toute première étape. |
+| `parent_step` | Non | Le `block_name` de l'étape parente. **Vide = l'étape définie juste au-dessus dans la feuille.** Doit rester vide pour la toute première étape. **`-`** = critère détaché, hors flowchart, utilisable dans un bloc [`Score`](#score). |
 | `text` | Non | Texte affiché dans la boîte du flowchart (ex. `Patients majeurs`). |
 | `excluded_text` | Non | Texte de la boîte d'exclusion à droite (ex. `Mineurs`). Vide = pas de boîte d'exclusion. |
 | `operator` | Pour les groupes | `AND` ou `OR`, uniquement sur les lignes 2, 3… d'un groupe. Voir [Combiner des blocs](combiner-blocs.md). |
 | `expose_date_for_future_references` | Pour les groupes | Case à cocher. Dans un groupe, indique si les dates de cette ligne sont utilisables par `reference_date_block`. Voir [Combiner des blocs](combiner-blocs.md#dates-dun-groupe). |
-| `value` | Selon le bloc | La valeur principale du bloc (codes CIM10, libellé de biométrie…). Pour `Negation`, le nom de l'étape à inverser. |
+| `value` | Selon le bloc | La valeur principale du bloc (codes CIM10, libellé de biométrie…). Pour `Negation`, le nom de l'étape à inverser ; pour `Score`, les noms des critères à compter. |
 | `agg_func` | Non | Comment résumer plusieurs événements d'un patient (ex. `COUNT(x)`). Nécessaire pour les blocs de type ` event` (qui peuvent produire plus d'une valeur par patient)|
 | `post_func` | Non | La condition finale (ex. `x>=18`). |
 | `date_sql` | Non | Filtre temporel sur les événements. |
@@ -99,14 +99,19 @@ placée automatiquement à côté de cette étape, sous le **même parent**.
 
 ```mermaid
 flowchart TB
-    a["Patients majeurs (n=…)"] --> d["Diabétiques (n=…)"]
-    a --> nd["Non diabétiques (n=…)"]
+    a["Patients majeurs (n=…)"] --> q{"Diabétiques"}
+    q --> d["Yes (n=…)"]
+    q --> nd["No (n=…)"]
     d --> i["Sous insuline (n=…)"]
     nd --> g["50 ans et plus (n=…)"]
 ```
 
 `diabete` et `non_diabete` partagent les patients de `adultes` : leurs effectifs s'additionnent.
 `ages` s'enchaîne sur `non_diabete` (l'étape juste au-dessus).
+
+Dans le flowchart, les deux étapes sont remplacées par un losange portant le `text` de l'étape
+inversée (`Diabétiques`), avec une sortie « Yes » à gauche et « No » à droite, chacune avec son
+effectif. Le `text` de l'étape `Negation` n'est pas affiché.
 
 Règles du bloc `Negation` :
 
@@ -120,6 +125,51 @@ Règles du bloc `Negation` :
 - Une étape `Negation` n'a pas de dates : elle ne peut pas servir de `reference_date_block`.
 - Elle n'est utilisable que dans l'onglet `Inclusion`. Comme toute étape, elle peut servir de
   population pour le tableau descriptif.
+
+## Exemple : « au moins *k* critères sur *n* » avec `Score` { #score }
+
+Pour retenir les patients qui remplissent **au moins *k* critères parmi *n*** (par exemple au moins
+3 critères sur 7, comme pour un syndrome métabolique ou un score diagnostique) :
+
+1. Définissez chaque critère comme un **bloc détaché** en écrivant **`-`** dans `parent_step`.
+   Un bloc détaché n'apparaît pas dans le flowchart et ne casse pas l'enchaînement des étapes ; il
+   peut lui-même être un [groupe de lignes](combiner-blocs.md) (`AND`/`OR`).
+2. Ajoutez ensuite une étape de type **`Score`** qui liste ces critères dans `value` (séparés par
+   `|` ou `,`) et fixe le seuil dans `post_func` (ex. `x >= 3`).
+
+| block_name | parent_step | operator | text | excluded_text | block_type | value | post_func |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `adultes` | | | Patients majeurs | Mineurs | `Age` | | |
+| `crit_diab` | `-` | | | | `CIM10` | `E11` | |
+| | | `OR` | | | `CISP2` | `T90` | |
+| `crit_hta` | `-` | | | | `Biometry` | `blood_pressure_systolic` | `x >= 140` |
+| `crit_obesite` | `-` | | | | `Biometry` | `bmi` | `x >= 30` |
+| `crit_tabac` | `-` | | | | `PaquetAnnees` | | `x >= 10` |
+| `score_metabo` | | | ≥ 3 critères sur 4 | < 3 critères | `Score` | `crit_diab|crit_hta|crit_obesite|crit_tabac` | `x >= 3` |
+
+`score_metabo` a `parent_step` vide : il s'enchaîne directement sur `adultes` (les blocs `-` ne
+modifient pas l'étape précédente), évalue les 4 critères sur les patients de `adultes`, puis ne
+garde que ceux qui remplissent au moins 3 critères. Dans le flowchart, seule la boîte `score_metabo`
+apparaît.
+
+Règles des blocs détachés (`parent_step = -`) et du bloc `Score` :
+
+- chaque critère doit renvoyer un booléen (`TRUE`/`FALSE`, les valeurs vides comptent comme
+  `FALSE`) ;
+- `excluded_text` doit rester vide sur un bloc détaché (`-`), et un bloc détaché ne peut pas servir
+  de `parent_step` ni être visé par `Negation` ;
+- dans l'onglet `Inclusion`, `Score` n'accepte que des blocs détachés définis **plus haut** dans
+  `value`, et `post_func` est obligatoire (ex. `x >= 3`) ; les autres colonnes de paramètres
+  (`agg_func`, `date_sql`, `reference_date_block`, `supplementary_params`…) restent vides ;
+- un bloc `Score` peut lui-même être utilisé dans un groupe (`AND`/`OR`), inversé par `Negation`,
+  ou déclaré avec `parent_step = -` pour composer un score de scores ;
+- si au moins un critère porte des dates, `Score` expose l'union des dates des critères remplis
+  pour les patients retenus (utilisable comme `reference_date_block`).
+
+Dans l'onglet `Descriptive_table`, `Score` peut aussi compter ces mêmes critères détachés (ou des
+variables booléennes définies plus haut dans `Descriptive_table`) : laissez `post_func` vide (ou `x`)
+avec `variable_type = numerical` pour décrire le score brut `0..n`, ou renseignez `post_func = x >= 3`
+avec `variable_type = boolean`.
 
 ## Bonnes pratiques
 

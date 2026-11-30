@@ -38,6 +38,7 @@ from requipso.pipes.base import (
     BaseBlock,
     CombinedBlock,
     Negation,
+    Score,
     TableBlock,
 )
 from requipso.pipes.params import BlockParams
@@ -64,6 +65,8 @@ COMMON_PARAM_COLUMNS = [
 ]
 
 NEGATION_BLOCK_TYPE = Negation.__name__
+SCORE_BLOCK_TYPE = Score.__name__
+DETACHED_PARENT_SENTINEL = "-"
 
 # ---------------------------------------------------------------------------
 # Data model
@@ -199,7 +202,29 @@ def build_block_registry() -> dict[str, type[TableBlock]]:
 
 
 def _is_empty(value: Any) -> bool:
+    if isinstance(value, (list, dict, tuple, set)):
+        return len(value) == 0
     return value is None or bool(pd.isna(value)) or not str(value).strip()
+
+
+def parse_block_names(raw: Any) -> list[str]:
+    """Parse a list of block names from a sheet cell.
+
+    Accepts pipe- or comma-separated strings (``"a|b|c"``, ``"a, b, c"``)
+    as well as JSON/Python list literals (``["a", "b", "c"]``).
+    """
+    if isinstance(raw, list):
+        return [str(item).strip() for item in raw if not _is_empty(item)]
+    if _is_empty(raw):
+        return []
+
+    text = str(raw).strip()
+    if text.startswith("["):
+        parsed = parse_subsets(text)
+        if parsed is not None:
+            return [str(item).strip() for item in parsed if not _is_empty(item)]
+
+    return [part.strip() for part in re.split(r"[|,]", text) if part.strip()]
 
 
 def _check_required_columns(
@@ -427,11 +452,70 @@ class PipelineBuilder:
 
     # -- block instantiation ------------------------------------------------
 
+    @staticmethod
+    def build_score_from_row(
+        row: pd.Series,
+        name: str,
+        score_candidates: dict[str, BaseBlock],
+        *,
+        require_post_func: bool = False,
+        forbidden_blocks: dict[str, BaseBlock] | None = None,
+    ) -> Score:
+        """Instantiate a :class:`Score` block from a single sheet row."""
+        raw_names = parse_block_names(row.get("value"))
+        if not raw_names:
+            raise ValueError(
+                f"Block {name!r}: {SCORE_BLOCK_TYPE} needs block names in 'value' "
+                f"(separated by '|' or ',')"
+            )
+
+        blocks: list[BaseBlock] = []
+        for ref in raw_names:
+            if ref in score_candidates:
+                blocks.append(score_candidates[ref])
+            elif forbidden_blocks and ref in forbidden_blocks:
+                raise ValueError(
+                    f"Block {name!r}: {ref!r} is an inclusion pipeline step and "
+                    f"cannot be used in {SCORE_BLOCK_TYPE} — set "
+                    f"parent_step = {DETACHED_PARENT_SENTINEL!r} on {ref!r} to "
+                    f"define it as a detached criterion."
+                )
+            else:
+                raise ValueError(
+                    f"Block {name!r}: block {ref!r} not found — "
+                    f"it must appear earlier in the sheet."
+                )
+
+        raw_post = row.get("post_func")
+        post_func: str | None = None if _is_empty(raw_post) else str(raw_post).strip()
+        if require_post_func and post_func is None:
+            raise ValueError(
+                f"Block {name!r}: {SCORE_BLOCK_TYPE} requires a boolean 'post_func' "
+                f"here (e.g. 'x >= 3')"
+            )
+
+        unused = [
+            col
+            for col in [*COMMON_PARAM_COLUMNS, "supplementary_params"]
+            if col not in ("value", "post_func") and not _is_empty(row.get(col))
+        ]
+        if unused:
+            raise ValueError(
+                f"Block {name!r}: {SCORE_BLOCK_TYPE} only uses 'value' and 'post_func', "
+                f"leave empty: {unused}"
+            )
+
+        return Score(blocks=blocks, post_func=post_func, name=name)
+
     def build_block_from_row(
         self,
         row: pd.Series,
         name: str,
         built_blocks: dict[str, BaseBlock],
+        *,
+        score_candidates: dict[str, BaseBlock] | None = None,
+        require_score_post_func: bool = False,
+        forbidden_score_blocks: dict[str, BaseBlock] | None = None,
     ) -> BaseBlock:
         """Instantiate a single block from one sheet row."""
         block_type_name = row.block_type
@@ -440,11 +524,19 @@ class PipelineBuilder:
                 f"Block {name!r}: {NEGATION_BLOCK_TYPE} can only be used alone, "
                 f"in the {PIPELINE_SHEET_NAME!r} sheet."
             )
+        if block_type_name == SCORE_BLOCK_TYPE:
+            return self.build_score_from_row(
+                row,
+                name,
+                score_candidates if score_candidates is not None else built_blocks,
+                require_post_func=require_score_post_func,
+                forbidden_blocks=forbidden_score_blocks,
+            )
         block_cls = self.registry.get(block_type_name)
         if block_cls is None:
             raise ValueError(
                 f"Unknown block type: {block_type_name!r}. "
-                f"Available: {sorted([*self.registry, NEGATION_BLOCK_TYPE])}"
+                f"Available: {sorted([*self.registry, NEGATION_BLOCK_TYPE, SCORE_BLOCK_TYPE])}"
             )
 
         params_cls = extract_params_type(block_cls)
@@ -480,15 +572,34 @@ class PipelineBuilder:
         built_blocks: dict[str, BaseBlock],
         *,
         expose_date_for_future_references: list[bool] | None = None,
+        score_candidates: dict[str, BaseBlock] | None = None,
+        require_score_post_func: bool = False,
+        forbidden_score_blocks: dict[str, BaseBlock] | None = None,
     ) -> BaseBlock:
         """Build a single :class:`BaseBlock` (possibly :class:`CombinedBlock`) from a row group."""
         if len(group.rows) == 1:
-            return self.build_block_from_row(group.rows[0], group.name, built_blocks)
+            return self.build_block_from_row(
+                group.rows[0],
+                group.name,
+                built_blocks,
+                score_candidates=score_candidates,
+                require_score_post_func=require_score_post_func,
+                forbidden_score_blocks=forbidden_score_blocks,
+            )
 
         sub_blocks: list[BaseBlock] = []
         for i, row in enumerate(group.rows):
             sub_name = f"{group.name}_{i}"
-            sub_blocks.append(self.build_block_from_row(row, sub_name, built_blocks))
+            sub_blocks.append(
+                self.build_block_from_row(
+                    row,
+                    sub_name,
+                    built_blocks,
+                    score_candidates=score_candidates,
+                    require_score_post_func=True,
+                    forbidden_score_blocks=forbidden_score_blocks,
+                )
+            )
 
         return CombinedBlock(
             blocks=sub_blocks,
@@ -518,6 +629,11 @@ class PipelineBuilder:
             )
         target_name = str(raw_target).strip()
 
+        if target_name in pipeline.detached_blocks:
+            raise ValueError(
+                f"Block {name!r}: {target_name!r} is a detached block "
+                f"(parent_step = {DETACHED_PARENT_SENTINEL!r}) and cannot be negated"
+            )
         target = pipeline.steps_names.get(target_name)
         if target is None:
             raise ValueError(
@@ -577,6 +693,10 @@ class PipelineBuilder:
         built_blocks: dict[str, BaseBlock] = {}
 
         for group in groups:
+            is_detached = (
+                not _is_empty(group.parent_step)
+                and str(group.parent_step).strip() == DETACHED_PARENT_SENTINEL
+            )
             block: BaseBlock
             parent_step: BaseBlock | str | None
             if group.rows[0].block_type == NEGATION_BLOCK_TYPE:
@@ -586,14 +706,37 @@ class PipelineBuilder:
                     group,
                     built_blocks,
                     expose_date_for_future_references=group.expose_date_for_future_references,
+                    score_candidates=pipeline.detached_blocks,
+                    require_score_post_func=True,
+                    forbidden_score_blocks=pipeline.steps_names,
                 )
-                parent_step = group.parent_step
-            built_blocks[group.name] = block
-            pipeline.add_step(
-                block,
-                text=group.text,
-                excluded_text=group.excluded_text,
-                parent_step=parent_step,
+                parent_step = (
+                    None
+                    if _is_empty(group.parent_step)
+                    else str(group.parent_step).strip()
+                )
+
+            if is_detached:
+                if not _is_empty(group.excluded_text):
+                    raise ValueError(
+                        f"Block {group.name!r}: 'excluded_text' must be empty "
+                        f"for detached blocks (parent_step = {DETACHED_PARENT_SENTINEL!r})"
+                    )
+                pipeline.add_detached_block(block)
+                built_blocks[group.name] = block
+            else:
+                pipeline.add_step(
+                    block,
+                    text=group.text,
+                    excluded_text=group.excluded_text,
+                    parent_step=parent_step,
+                )
+                built_blocks[group.name] = block
+
+        if pipeline.source_step is None:
+            raise ValueError(
+                f"Pipeline has no inclusion steps (all blocks have "
+                f"parent_step = {DETACHED_PARENT_SENTINEL!r})"
             )
 
         return pipeline
@@ -636,11 +779,24 @@ class PipelineBuilder:
 
         # Seed with inclusion-pipeline blocks so descriptive rows can reference
         # them via ``reference_date_block`` without having to redeclare them.
-        built_blocks: dict[str, BaseBlock] = dict(inclusion_pipeline.steps_names)
+        built_blocks: dict[str, BaseBlock] = {
+            **inclusion_pipeline.steps_names,
+            **inclusion_pipeline.detached_blocks,
+        }
+        score_candidates: dict[str, BaseBlock] = dict(
+            inclusion_pipeline.detached_blocks
+        )
 
         for group in groups:
-            block = self.build_block_for_group(group, built_blocks)
+            block = self.build_block_for_group(
+                group,
+                built_blocks,
+                score_candidates=score_candidates,
+                require_score_post_func=False,
+                forbidden_score_blocks=inclusion_pipeline.steps_names,
+            )
             built_blocks[group.name] = block
+            score_candidates[group.name] = block
             descriptive.add_row(
                 step=block,
                 variable_type=group.variable_type,

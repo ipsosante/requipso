@@ -4,6 +4,7 @@ This module defines the block hierarchy:
 - BaseBlock: Abstract base defining the pipeline interface (execute/run)
 - TableBlock: For blocks that transform raw database tables (patient or event level)
 - CombinedBlock: For combining multiple boolean blocks with AND/OR logic
+- Score: For counting how many boolean criteria blocks each patient satisfies
 - Negation: Complement of another step with respect to its parent
 """
 
@@ -19,7 +20,7 @@ from sqlglot import exp, parse_one
 
 from requipso.data import Data
 
-from .params import BlockParams
+from .params import BlockParams, TransformFunc
 
 ParamsT = TypeVar("ParamsT", bound=BlockParams)
 
@@ -275,7 +276,6 @@ class TableBlock(BaseBlock, Generic[ParamsT]):
 
             data.all_results[self.name]["dates"] = df.select(
                 "patient_id",
-                self.name,
                 pl.col("start_date").dt.date().alias("start_date"),
                 pl.col("end_date").dt.date().alias("end_date"),
             )
@@ -403,7 +403,6 @@ class CombinedBlock(BaseBlock):
                 data.all_results[self.name]["dates"].append(
                     data.all_results[block.name]["dates"].select(
                         "patient_id",
-                        pl.col(block.name).alias(self.name),
                         pl.col("start_date").dt.date().alias("start_date"),
                         pl.col("end_date").dt.date().alias("end_date"),
                     )
@@ -485,5 +484,143 @@ class Negation(BaseBlock):
             "patient_id",
             (~pl.col(self.target.name).fill_null(False)).alias(self.name),
         )
+
+        return data
+
+
+# =============================================================================
+# Score - Count Fulfilled Boolean Criteria
+# =============================================================================
+
+
+class Score(BaseBlock):
+    """Count how many boolean criteria blocks each patient satisfies.
+
+    Each block in ``blocks`` is executed on the same ``patient_ids`` and must
+    produce a boolean column (nulls count as ``False``). The raw output is an
+    integer count in ``[0, len(blocks)]``; ``post_func`` (e.g. ``"x >= 3"``)
+    transforms that count (for instance into a boolean inclusion criterion).
+    """
+
+    output_type = OutputType.NUMBER
+    description = (
+        "Compte le nombre de critères (blocs booléens) remplis par chaque "
+        "patient. Utiliser post_func (ex. x >= 3) pour filtrer sur un seuil, "
+        "ou laisser post_func vide / à 'x' pour obtenir le score numérique."
+    )
+    value_help = (
+        "[HELP] Noms des blocs critères (définis plus haut avec parent_step = '-'), "
+        "séparés par '|' ou ',' (ex. crit_1|crit_2|crit_3)."
+    )
+
+    def __init__(
+        self,
+        blocks: list[BaseBlock],
+        post_func: TransformFunc | str = None,
+        name: str | None = None,
+        store_intermediate_results: bool = True,
+        expose_date_for_future_references: list[bool] | None = None,
+    ):
+        if not blocks:
+            raise ValueError("Score requires at least one block")
+
+        auto_name = f"SCORE({','.join(b.name for b in blocks)})"
+        super().__init__(name=name or auto_name)
+
+        seen: set[str] = set()
+        for block in blocks:
+            if block.name == self.name:
+                raise ValueError(
+                    f"Score {self.name!r} cannot reference a block with the same name"
+                )
+            if block.name in seen:
+                raise ValueError(
+                    f"Duplicate block {block.name!r} in Score {self.name!r}"
+                )
+            seen.add(block.name)
+
+        self.blocks = blocks
+        self.post_func: TransformFunc = BlockParams.parse_func(post_func)
+        self.store_intermediate_results = store_intermediate_results
+
+        if expose_date_for_future_references is not None:
+            if len(expose_date_for_future_references) != len(blocks):
+                raise ValueError(
+                    "expose_date_for_future_references must be the same length as blocks"
+                )
+            self.expose_date_for_future_references = expose_date_for_future_references
+        else:
+            self.expose_date_for_future_references = [True] * len(blocks)
+
+    def execute(
+        self,
+        data: Data,
+        reference_date: datetime.datetime | pl.DataFrame | None = None,
+        patient_ids: pl.Series | None = None,
+    ) -> Data:
+        combined = (
+            patient_ids.to_frame(name="patient_id")
+            if patient_ids is not None
+            else data.patient.select("patient_id")
+        )
+        dates_frames: list[pl.DataFrame] = []
+        self.has_date = False
+
+        for block, expose_date in zip(
+            self.blocks, self.expose_date_for_future_references
+        ):
+            block.execute(data, reference_date=reference_date, patient_ids=patient_ids)
+
+            tmp = data.all_results[block.name]["post"].select("patient_id", block.name)
+            dtype = tmp.schema[block.name]
+            if dtype not in (pl.Boolean, pl.Null):
+                raise ValueError(
+                    f"Score {self.name!r}: block {block.name!r} must produce a "
+                    f"boolean column, got {dtype}. Check its post_func."
+                )
+
+            combined = combined.join(tmp, on="patient_id", how="left")
+
+            if expose_date and block.has_date:
+                self.has_date = True
+                output_patients = (
+                    data.all_results[block.name]["post"]
+                    .filter(pl.col(block.name).cast(pl.Boolean).fill_null(False))
+                    .get_column("patient_id")
+                    .unique()
+                )
+                block_dates = data.all_results[block.name]["dates"].filter(
+                    pl.col("patient_id").is_in(output_patients)
+                )
+                data.all_results[block.name]["dates"] = block_dates
+                dates_frames.append(
+                    block_dates.select(
+                        "patient_id",
+                        pl.col("start_date").dt.date().alias("start_date"),
+                        pl.col("end_date").dt.date().alias("end_date"),
+                    )
+                )
+
+        if self.has_date:
+            data.all_results[self.name]["dates"] = pl.concat(dates_frames)
+
+        score_expr = pl.sum_horizontal(
+            [
+                pl.col(b.name).cast(pl.Boolean).fill_null(False).cast(pl.Int64)
+                for b in self.blocks
+            ]
+        ).alias(self.name)
+        combined = combined.with_columns(score_expr)
+
+        if self.post_func is not None:
+            combined = combined.with_columns(
+                self.post_func(pl.col(self.name)).alias(self.name)
+            )
+
+        columns: list[str | pl.Expr] = ["patient_id", self.name]
+        if self.store_intermediate_results:
+            columns += [pl.col(b.name) for b in self.blocks]
+
+        data.all_results[self.name]["post"] = combined.select(columns)
 
         return data

@@ -27,6 +27,11 @@ classDiagram
         +operator: list
         +expose_date_for_future_references: list~bool~
     }
+    class Score {
+        +blocks: list~BaseBlock~
+        +post_func: TransformFunc
+        +expose_date_for_future_references: list~bool~
+    }
     class Negation {
         +target: BaseBlock
     }
@@ -38,9 +43,11 @@ classDiagram
     }
     BaseBlock <|-- TableBlock
     BaseBlock <|-- CombinedBlock
+    BaseBlock <|-- Score
     BaseBlock <|-- Negation
     TableBlock --> BlockConfig
     CombinedBlock o-- BaseBlock
+    Score o-- BaseBlock
     Negation --> BaseBlock
     TableBlock <|-- Age
     TableBlock <|-- CIM10
@@ -48,13 +55,15 @@ classDiagram
 ```
 
 - **`BaseBlock`** définit l'interface commune : `execute(data, reference_date, patient_ids) -> Data`.
-  Pipelines et `CombinedBlock` ne manipulent que cette interface.
+  Pipelines, `CombinedBlock` et `Score` ne manipulent que cette interface.
 - **`TableBlock[ParamsT]`** est la base des blocs concrets, qui lisent des tables brutes. Il est
   générique sur sa classe de paramètres : `class Age(TableBlock[AgeParams])`. C'est ce paramètre
   générique que lisent `PipelineBuilder` et `signature_exporter` pour savoir quels paramètres
   instancier.
 - **`CombinedBlock`** compose plusieurs blocs booléens avec `AND` / `OR`. Il peut contenir d'autres
-  `CombinedBlock`.
+  `CombinedBlock` ou `Score`.
+- **`Score`** exécute plusieurs blocs booléens sur les mêmes `patient_ids`, compte combien sont
+  vrais par patient (`0..len(blocks)`), puis applique optionnellement `post_func` (ex. `x >= 3`).
 - **`Negation`** est le complément d'une autre étape par rapport à son parent, pour les branches
   « sinon » (voir [Le pipeline](pipeline.md#branche-sinon-negation)).
 

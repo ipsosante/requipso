@@ -29,6 +29,11 @@ La struture de cet onglet est très proche de l'onglet `Inclusion`
     `reference_date_block` peut pointer vers une étape de l'onglet `Inclusion` (ex. la date du premier
     diagnostic) ou vers une variable définie plus haut dans cet onglet.
 
+    De même, le bloc [`Score`](onglet-inclusion.md#score) peut compter des critères détachés
+    (`parent_step = -`) définis dans l'onglet `Inclusion` ou des variables booléennes définies plus
+    haut dans `Descriptive_table` : laissez `post_func` vide (ou `x`) avec `variable_type = numerical`
+    pour obtenir le score brut, ou écrivez une condition (ex. `x >= 3`) avec `variable_type = boolean`.
+
 ## Choisir `variable_type` et `post_func`
 
 C'est le point qui demande le plus d'attention. Les valeurs par défaut des blocs sont pensées pour

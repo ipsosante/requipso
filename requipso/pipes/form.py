@@ -46,9 +46,8 @@ class Formulaire(TableBlock[FormulaireParams]):
         scores = form_answer.filter(
             pl.col("form_answer_label") == MAIN_ANSWER_LABEL
         ).select(
-            "form_answer_id",
+            "form_id",
             "form_answer_value",
-            "form_completed_at",
         )
 
         return forms.join(scores, on="form_id", how="inner").select(

@@ -72,7 +72,10 @@ class DescriptivePipeline:
     ) -> None:
         if variable_type not in get_args(VARIABLE_TYPE):
             raise ValueError(f"Variable type {variable_type} not supported")
-        if step.name in self.inclusion_pipeline.steps_names:
+        if (
+            step.name in self.inclusion_pipeline.steps_names
+            or step.name in self.inclusion_pipeline.detached_blocks
+        ):
             raise ValueError(
                 f"Step {step.name} already exists in inclusion pipeline, use a different name"
             )

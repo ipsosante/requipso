@@ -24,6 +24,11 @@ pipeline.add_step(Genre(), text="Femmes", parent_step="Age")                # pa
 Les attributs de nœud `text`, `excluded_text` et, après exécution, `n` servent au dessin.
 `parent_of(step)` renvoie le parent d'une étape (`None` pour la racine).
 
+`add_detached_block(block)` enregistre un bloc critère dans `detached_blocks` (hors graphe et hors
+flowchart) pour qu'un bloc `Score` puisse l'exécuter sur ses propres `patient_ids`. Les noms restent
+uniques sur l'ensemble `steps_names ∪ detached_blocks`, et un bloc détaché ne peut pas servir de
+`parent_step`.
+
 ## Branche « sinon » : `Negation` { #branche-sinon-negation }
 
 `Negation(target, name)` (`requipso/pipes/base.py`) est un `BaseBlock` qui vaut vrai pour les patients
@@ -78,9 +83,14 @@ Mise en page de type CONSORT :
 - un nœud virtuel `_source` (« Patients (n=…) ») au-dessus de la racine ;
 - pour une étape avec `excluded_text`, un point invisible `_mid_<id>` est inséré sur l'arête entrante,
   et une boîte pointillée `_exc_<id>` (« Excluded … (n=parent − enfant) ») est placée au même rang ;
-- plusieurs enfants d'un même parent sont placés côte à côte (`rank=same`).
+- plusieurs enfants d'un même parent sont placés côte à côte (`rank=same`) ;
+- une paire `target` / `Negation` de même parent est remplacée par un losange `_dec_<id>` portant le
+  `text` de `target`, avec deux sorties au même rang : « Yes (n=…) » à gauche (le nœud `target`) et
+  « No (n=…) » à droite (le nœud `Negation`). Les enfants de chaque branche partent de ces sorties.
+  Le `text` de l'étape `Negation` n'est pas affiché. `add_step` repère la paire via l'attribut de
+  nœud `negation_of` (la cible d'une `Negation`, sinon `None`).
 
 ![Exemple de flowchart](../assets/consort_flowchart.png){ width="420" }
 
 La fonction est indépendante de Requipso : elle accepte n'importe quel `nx.DiGraph` acyclique dont
-les nœuds ont des attributs `text`, `n` et `excluded_text`.
+les nœuds ont des attributs `text`, `n`, `excluded_text` et, en option, `negation_of`.

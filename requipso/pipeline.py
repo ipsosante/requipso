@@ -8,7 +8,7 @@ import polars as pl
 from graphviz import Digraph  # type: ignore
 
 from requipso.data import Data
-from requipso.pipes.base import BaseBlock, OutputType
+from requipso.pipes.base import BaseBlock, Negation, OutputType
 
 
 class Pipeline:
@@ -22,9 +22,16 @@ class Pipeline:
         self.initial_n: int | None = None
         self.source_step: BaseBlock | None = None
         self.steps_names: dict[str, BaseBlock] = dict()
+        self.detached_blocks: dict[str, BaseBlock] = dict()
         self.steps_results: dict[str, dict[str, Any]]
         self.reference_date = reference_date
         self.last_addded_step: BaseBlock | None = None
+
+    def add_detached_block(self, block: BaseBlock) -> None:
+        """Register a detached criterion block (not part of the flowchart)."""
+        if block.name in self.steps_names or block.name in self.detached_blocks:
+            raise ValueError(f"Step {block.name} already exists")
+        self.detached_blocks[block.name] = block
 
     def add_step(
         self,
@@ -39,13 +46,18 @@ class Pipeline:
         if (self.steps.number_of_nodes() == 0) and parent_step is not None:
             raise ValueError("A parent step is not permitted for the first step")
 
-        if step.name in self.steps_names.keys():
+        if step.name in self.steps_names or step.name in self.detached_blocks:
             raise ValueError(f"Step {step.name} already exists")
 
         self.steps_names[step.name] = step
 
         if isinstance(parent_step, str):
             parent_name = parent_step
+            if parent_name in self.detached_blocks:
+                raise ValueError(
+                    f"Parent step {parent_name!r} is a detached block "
+                    f"and cannot be used as a parent step"
+                )
             parent_step = self.steps_names.get(parent_name)
             if parent_step is None:
                 raise ValueError(f"Parent step {parent_name} not found")
@@ -60,6 +72,7 @@ class Pipeline:
             output_patients=None,  # Will store the pl.Series containing the patients that passed the step
             text=text,
             excluded_text=excluded_text,
+            negation_of=step.target if isinstance(step, Negation) else None,
         )
         if parent_step is not None:
             if parent_step not in self.steps.nodes:
@@ -185,6 +198,10 @@ def dag_to_consort_flowchart(
       - "text": str   – main label text
       - "n": int|str  – sample size, shown as (n=…)
       - "excluded_text": str  – optional; text for the excluded side-box
+      - "negation_of": node   – optional; the sibling node this node negates.
+        The pair is drawn as a diamond (the target's text) with a "Yes"
+        output on the left (the target) and a "No" output on the right
+        (this node); their children hang below each output.
     """
     if not nx.is_directed_acyclic_graph(G):
         raise ValueError("G must be a DAG.")
@@ -234,12 +251,54 @@ def dag_to_consort_flowchart(
             fontsize=fontsize,
         )
 
+    def _branch_label(answer: str, node: Any) -> str:
+        n = G.nodes[node].get("n")
+        return f"{answer}\n(n={n})" if n is not None and str(n).strip() else answer
+
+    # Negation pairs: target -> its negation, when both share the same parent
+    negation_pairs: dict[Any, Any] = {}
+    for v, d in G.nodes(data=True):
+        target = d.get("negation_of")
+        if (
+            target in G
+            and target not in negation_pairs
+            and list(G.predecessors(v))
+            and set(G.predecessors(v)) == set(G.predecessors(target))
+        ):
+            negation_pairs[target] = v
+    paired_negations = set(negation_pairs.values())
+
+    def _diamond_id(target: Any) -> str:
+        return f"_dec_{_node_id(target)}"
+
     # 1) Declare all main nodes
     for u in G.nodes:
-        dot.node(_node_id(u), _label(u))
+        if u not in negation_pairs and u not in paired_negations:
+            dot.node(_node_id(u), _label(u))
+
+    for target, negation in negation_pairs.items():
+        did = _diamond_id(target)
+        tid = _node_id(target)
+        nid = _node_id(negation)
+        dot.node(
+            did,
+            str(G.nodes[target].get("text") or _node_id(target)),
+            shape="diamond",
+            style="",
+        )
+        dot.node(tid, _branch_label("Yes", target))
+        dot.node(nid, _branch_label("No", negation))
+        with dot.subgraph() as s:
+            s.attr(rank="same")
+            s.node(tid)
+            s.node(did)
+            s.node(nid)
+        # A flat edge goes left to right: reversing it keeps "Yes" on the left.
+        dot.edge(tid, did, dir="back")
+        dot.edge(did, nid)
 
     topo = list(nx.topological_sort(G))
-    excluded_drawn: set = set()
+    excluded_drawn: set = set(negation_pairs) | paired_negations
 
     # 2) Virtual source node + root exclusion handling
     root = topo[0]
@@ -280,8 +339,12 @@ def dag_to_consort_flowchart(
 
     # 3) Walk in topological order — exclusion boxes go on the
     #    CHILD's incoming edge (before the child), not the parent's outgoing edge.
+    def _entry_id(node: Any) -> str:
+        """ID the parent's edge points to: the diamond for a negated target."""
+        return _diamond_id(node) if node in negation_pairs else _node_id(node)
+
     for u in topo:
-        children = list(G.successors(u))
+        children = [c for c in G.successors(u) if c not in paired_negations]
         if not children:
             continue
 
@@ -291,7 +354,7 @@ def dag_to_consort_flowchart(
         # --- CASE A: single child (linear chain) ---
         if len(children) == 1:
             child = children[0]
-            cid = _node_id(child)
+            cid = _entry_id(child)
             child_excl = (
                 G.nodes[child].get("excluded_text")
                 if child not in excluded_drawn
@@ -324,11 +387,11 @@ def dag_to_consort_flowchart(
             with dot.subgraph() as s:
                 s.attr(rank="same")
                 for v in children:
-                    s.node(_node_id(v))
+                    s.node(_entry_id(v))
 
             child_mids: dict = {}
             for child in children:
-                cid = _node_id(child)
+                cid = _entry_id(child)
                 child_excl = (
                     G.nodes[child].get("excluded_text")
                     if child not in excluded_drawn
@@ -353,7 +416,7 @@ def dag_to_consort_flowchart(
                         s.node(exc_id)
 
             for child in children:
-                cid = _node_id(child)
+                cid = _entry_id(child)
                 if child in child_mids:
                     mid, exc_id = child_mids[child]
                     dot.edge(uid, mid, arrowhead="none")

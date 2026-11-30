@@ -31,6 +31,7 @@ from .base import (
     CombinedBlock,
     Negation,
     OutputType,
+    Score,
     TableBlock,
 )
 

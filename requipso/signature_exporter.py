@@ -35,7 +35,7 @@ from typing import Any, Union, get_args, get_origin
 
 from pydantic import BaseModel
 
-from requipso.pipes.base import Negation, TableBlock
+from requipso.pipes.base import Negation, Score, TableBlock
 from requipso.pipes.params import BlockParams
 
 # ---------------------------------------------------------------------------
@@ -232,6 +232,7 @@ class BlockExporter:
                 )
 
         signatures.append(self._negation_signature())
+        signatures.append(self._score_signature())
         signatures.sort(key=lambda s: (s.module, s.block_name))
         return signatures
 
@@ -251,6 +252,35 @@ class BlockExporter:
                     "default": Negation.value_help,
                     "description": Negation.value_help,
                 }
+            },
+            specific_parameters={},
+            has_date=False,
+        )
+
+    @staticmethod
+    def _score_signature() -> BlockSignature:
+        """``Score`` is not a ``TableBlock``: the loader handles it, it uses ``value`` and ``post_func``."""
+        return BlockSignature(
+            module=Score.__module__,
+            block_name=Score.__name__,
+            block_type="patient",
+            params_name=None,
+            params_module=None,
+            description=Score.description,
+            common_parameters={
+                "value": {
+                    "type": "list[str]",
+                    "default": Score.value_help,
+                    "description": Score.value_help,
+                },
+                "post_func": {
+                    "type": "TransformFunc",
+                    "default": "x",
+                    "description": (
+                        "Condition SQL sur le nombre de critères remplis "
+                        "(ex. 'x >= 3' en inclusion, 'x' pour le score brut)."
+                    ),
+                },
             },
             specific_parameters={},
             has_date=False,

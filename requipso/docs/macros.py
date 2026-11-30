@@ -36,7 +36,7 @@ FAMILIES: dict[str, list[str]] = {
     "Biométrie": ["Biometry"],
     "Formulaires": ["Formulaire"],
     "Texte libre (NLP)": ["RegexConsultation", "RegexPatientObservation"],
-    "Branches": ["Negation"],
+    "Branches et scores": ["Negation", "Score"],
 }
 
 PAGES = {
@@ -59,6 +59,7 @@ PAGES = {
     "RegexConsultation": "regex-consultation.md",
     "RegexPatientObservation": "regex-patient-observation.md",
     "Negation": "../guide/onglet-inclusion.md#negation",
+    "Score": "../guide/onglet-inclusion.md#score",
 }
 
 

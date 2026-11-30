@@ -62,9 +62,9 @@ d'édition sur la feuille.
     - les champs Pydantic de la classe de paramètres, séparés en **communs** (ceux de
       `BlockParams`, avec les valeurs par défaut propres au bloc) et **spécifiques** (tous les
       autres).
-4. Il ajoute la signature de `Negation` (`_negation_signature`), qui n'est pas un `TableBlock` mais
-   doit apparaître dans `🔒 Blocks`. Elle n'a que `value` (aide tirée de `Negation.value_help`), et
-   sa description vient de `Negation.description`.
+4. Il ajoute les signatures de `Negation` (`_negation_signature`) et `Score` (`_score_signature`),
+   qui ne sont pas des `TableBlock` mais doivent apparaître dans `🔒 Blocks` (leurs aides et
+   descriptions viennent de leurs attributs de classe).
 5. Les signatures sont triées par module puis par nom de bloc.
 
 Chaque bloc donne un `BlockSignature` :
