@@ -158,9 +158,12 @@ Règles des blocs détachés (`parent_step = -`) et du bloc `Score` :
   `FALSE`) ;
 - `excluded_text` doit rester vide sur un bloc détaché (`-`), et un bloc détaché ne peut pas servir
   de `parent_step` ni être visé par `Negation` ;
+- l'onglet doit contenir au moins une étape qui n'est pas détachée ;
 - dans l'onglet `Inclusion`, `Score` n'accepte que des blocs détachés définis **plus haut** dans
   `value`, et `post_func` est obligatoire (ex. `x >= 3`) ; les autres colonnes de paramètres
   (`agg_func`, `date_sql`, `reference_date_block`, `supplementary_params`…) restent vides ;
+- un même critère ne peut pas apparaître deux fois dans `value`, et `Score` ne peut pas se citer
+  lui-même ;
 - un bloc `Score` peut lui-même être utilisé dans un groupe (`AND`/`OR`), inversé par `Negation`,
   ou déclaré avec `parent_step = -` pour composer un score de scores ;
 - si au moins un critère porte des dates, `Score` expose l'union des dates des critères remplis

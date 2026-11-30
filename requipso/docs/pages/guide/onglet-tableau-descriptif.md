@@ -33,6 +33,9 @@ La struture de cet onglet est très proche de l'onglet `Inclusion`
     (`parent_step = -`) définis dans l'onglet `Inclusion` ou des variables booléennes définies plus
     haut dans `Descriptive_table` : laissez `post_func` vide (ou `x`) avec `variable_type = numerical`
     pour obtenir le score brut, ou écrivez une condition (ex. `x >= 3`) avec `variable_type = boolean`.
+    Une étape du flowchart (sans `-`) ne peut pas être comptée par `Score`, et `post_func` devient
+    obligatoire si `Score` est une ligne d'un groupe `AND`/`OR`. `Negation` n'est pas utilisable
+    dans cet onglet.
 
 ## Choisir `variable_type` et `post_func`
 

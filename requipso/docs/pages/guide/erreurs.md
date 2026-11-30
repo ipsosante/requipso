@@ -13,6 +13,7 @@ général **la dernière ligne**. Cette page regroupe les messages les plus cour
 | --- | --- |
 | `Reference date not found in 'Project' cell B1` | La cellule B1 est vide. Saisissez la date de référence. |
 | `time data '…' does not match format '%d/%m/%Y'` | La date de B1 n'est pas au format `JJ/MM/AAAA`. Corrigez-la (ex. `31/12/2024`). |
+| `Populations row not found in 'Project' row 2` | L'onglet n'a pas de ligne 2, ou rien après la colonne A. Ajoutez `Populations` en A2 et les noms en B2, C2… |
 | `Expected cell A2 of 'Project' to be 'Populations'` | La cellule A2 doit contenir exactement `Populations`. |
 | `No populations found in 'Project' row 2` | Aucune population en B2, C2… Ajoutez au moins un nom d'étape. |
 | `Populations {…} not found in inclusion pipeline` | Un nom de population ne correspond à aucun `block_name` de l'onglet `Inclusion` (attention aux majuscules et aux espaces). |
@@ -33,7 +34,7 @@ général **la dernière ligne**. Cette page regroupe les messages les plus cour
 | `Unknown block type: '…'. Available: […]` | Le `block_type` est mal orthographié. La liste des blocs valides est affichée dans le message (et dans le [catalogue](../blocs/index.md)). |
 | `Step … already exists` | Deux étapes portent le même `block_name`. Les noms doivent être uniques. |
 | `Step … already exists in inclusion pipeline, use a different name` | Une variable de `Descriptive_table` porte le nom d'une étape d'`Inclusion`. Renommez la variable. |
-| `Parent step None not found` | Le `parent_step` ne correspond à aucune étape **située plus haut**. Vérifiez l'orthographe et l'ordre des lignes. |
+| `Parent step … not found` | Le `parent_step` ne correspond à aucune étape **située plus haut**. Vérifiez l'orthographe et l'ordre des lignes. |
 | `A parent step is not permitted for the first step` | La première étape ne doit pas avoir de `parent_step`. |
 | `reference_date_block '…' not found — it must appear earlier in the sheet.` | Le bloc de référence n'existe pas ou est défini plus bas. Déplacez-le au-dessus. |
 | `KeyError: 'dates'` | Le `reference_date_block` désigne un bloc **sans dates** (ex. `Genre`), ou un groupe dont aucune ligne n'est cochée dans `expose_date_for_future_references`. |
@@ -45,6 +46,34 @@ général **la dernière ligne**. Cette page regroupe les messages les plus cour
 | `Invalid operator None in block '…'` | Une ligne sans `block_name` est rattachée au groupe précédent mais n'a pas d'`operator`. Soit vous avez oublié le `block_name` d'une nouvelle étape, soit l'opérateur manque. |
 | `Invalid operator 'and' in block '…'` | L'opérateur doit être `AND` ou `OR`, en majuscules. |
 | `Invalid expose_date_for_future_references … in block '…'` | Sur les lignes 2, 3… d'un groupe, la colonne doit être une case à cocher (`TRUE`/`FALSE`). |
+
+## Blocs détachés, `Score` et `Negation`
+
+Voir [Score](onglet-inclusion.md#score) et [Negation](onglet-inclusion.md#negation).
+
+| Message | Cause et solution |
+| --- | --- |
+| `Pipeline has no inclusion steps (all blocks have parent_step = '-')` | Toutes les lignes de `Inclusion` sont des blocs détachés. Il faut au moins une étape sans `-` dans `parent_step`. |
+| `Parent step '…' is a detached block and cannot be used as a parent step` | Le `parent_step` désigne un bloc détaché (`-`), qui n'est pas dans le flowchart. Choisissez une étape du flowchart. |
+| `'excluded_text' must be empty for detached blocks` | Un bloc détaché (`-`) n'a pas de boîte d'exclusion. Videz `excluded_text`. |
+| `Score needs block names in 'value'` | `value` est vide. Listez les critères, séparés par `|` ou `,`. |
+| `block '…' not found — it must appear earlier in the sheet.` | Un nom de `value` (`Score`) ne correspond à aucun bloc défini plus haut. Vérifiez l'orthographe et l'ordre des lignes. |
+| `'…' is an inclusion pipeline step and cannot be used in Score` | `Score` cite une étape du flowchart. Mettez `-` dans le `parent_step` de ce critère pour en faire un bloc détaché. |
+| `Score requires a boolean 'post_func' here` | Dans `Inclusion`, ou dans un groupe `AND`/`OR`, `Score` doit avoir une condition (ex. `x >= 3`). |
+| `Score only uses 'value' and 'post_func', leave empty: […]` | Videz les colonnes listées (`agg_func`, `date_sql`, `supplementary_params`…). |
+| `Duplicate block '…' in Score '…'` | Le même critère apparaît deux fois dans `value`. |
+| `Score '…' cannot reference a block with the same name` | `Score` se cite lui-même dans `value`. |
+| `Score '…': block '…' must produce a boolean column` | Un critère ne renvoie pas vrai/faux. Ajoutez une condition dans son `post_func` (ex. `x >= 140`). |
+| `Negation needs the step to negate in 'value'` | `value` est vide. Indiquez le `block_name` de l'étape à inverser. |
+| `step '…' not found — it must appear earlier in the sheet.` | L'étape citée dans `value` (`Negation`) n'existe pas ou est définie plus bas. |
+| `the first step ('…') cannot be negated` | La première étape n'a pas de parent : rien à partager en deux branches. |
+| `'…' is a detached block (parent_step = '-') and cannot be negated` | Seule une étape du flowchart peut être inversée. |
+| `leave 'parent_step' empty, the parent of '…' ('…') is used` | Videz `parent_step` sur la ligne `Negation` : son parent est forcément celui de l'étape inversée. |
+| `'excluded_text' must be empty for Negation` | Videz `excluded_text` sur la ligne `Negation`. |
+| `step '…' is split into two branches, its 'excluded_text' must be empty` | L'étape inversée a un `excluded_text`. Videz-le : ses patients non retenus sont dans la branche « No ». |
+| `Negation only uses 'value', leave empty: […]` | Videz les colonnes listées (`post_func`, `date_sql`, `supplementary_params`…). |
+| `Negation cannot be grouped` | Une ligne `Negation` est suivie de lignes de continuation (`operator`). `Negation` s'utilise seule. |
+| `Negation can only be used alone, in the 'Inclusion' sheet.` | `Negation` est utilisée dans `Descriptive_table` ou dans un groupe `AND`/`OR` d'une autre étape. |
 
 ## Paramètres
 

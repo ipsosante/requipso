@@ -86,6 +86,11 @@ sous-blocs s'appellent `<nom>_<i>`.
    au format `%d/%m/%Y`.
 3. Pour chaque groupe : construction du bloc, puis
    `pipeline.add_step(block, text=..., excluded_text=..., parent_step=...)`.
+4. Si aucun groupe n'a été ajouté au graphe (tous détachés), `build()` lève
+   `Pipeline has no inclusion steps`.
+
+`add_step` refuse un nom déjà pris (étape ou bloc détaché), un `parent_step` sur la première étape,
+un `parent_step` inconnu ou désignant un bloc détaché.
 
 ### Branche « sinon » : `Negation` { #branche-sinon-negation }
 
@@ -115,7 +120,8 @@ pas `last_addded_step`, n'apparaît pas dans le flowchart et refuse `excluded_te
 
 - il lit la liste des `block_name` dans `value` (séparés par `|`, `,` ou liste JSON/Python) et la
   condition optionnelle dans `post_func` (obligatoire en inclusion et dans les groupes `AND`/`OR`),
-  et refuse toute autre colonne de paramètre ;
+  et refuse toute autre colonne de paramètre ; `Score.__init__` refuse une liste vide, un doublon et
+  un bloc portant le nom du `Score` ;
 - dans `Inclusion`, seuls les blocs détachés (`pipeline.detached_blocks`) peuvent être cités — citer
   une étape du graphe lève une erreur pour éviter d'écraser ses résultats ;
 - dans `Descriptive_table`, `Score` peut citer les blocs détachés de l'inclusion **et** les variables
