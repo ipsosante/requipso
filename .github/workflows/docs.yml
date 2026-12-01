@@ -51,25 +51,6 @@ jobs:
             exit 1
           fi
 
-      - name: Définir l'adresse du site
-        env:
-          OWNER: ${{ github.repository_owner }}
-          REPO: ${{ github.event.repository.name }}
-        run: |
-          uv run python - <<'PY'
-          import os
-          from pathlib import Path
-
-          url = f"https://{os.environ['OWNER']}.github.io/{os.environ['REPO']}/"
-          path = Path("requipso/docs/mkdocs.yml")
-          text = path.read_text()
-          needle = "site_name: Requipso\n"
-          if needle not in text:
-              raise SystemExit("Ligne « site_name » introuvable dans mkdocs.yml")
-          path.write_text(text.replace(needle, needle + f"site_url: {url}\n", 1))
-          print(url)
-          PY
-
       - name: Publier la version
         env:
           GIT_AUTHOR_NAME: github-actions[bot]
@@ -81,11 +62,11 @@ jobs:
         run: |
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then
             version="${GITHUB_REF_NAME#v}"
-            uv run mike deploy \
+            LLMSTXT_BASE_URL="${DOCS_SITE_URL}latest/" uv run mike deploy \
               -F requipso/docs/mkdocs.yml \
               --push \
               --update-aliases \
-              --alias-type redirect \
+              --alias-type copy \
               --title "$GITHUB_REF_NAME" \
               "$version" latest
             uv run mike set-default \
@@ -93,10 +74,37 @@ jobs:
               --push \
               latest
           else
-            uv run mike deploy \
+            LLMSTXT_BASE_URL="${DOCS_SITE_URL}main/" uv run mike deploy \
               -F requipso/docs/mkdocs.yml \
               --push \
-              --alias-type redirect \
+              --alias-type copy \
               --title "main" \
               main
+          fi
+
+      - name: Publier llms.txt à la racine du site
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          tmpdir=$(mktemp -d)
+          trap 'git worktree remove --force "$tmpdir" 2>/dev/null || rm -rf "$tmpdir"' EXIT
+          git worktree add "$tmpdir" gh-pages
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            src="$tmpdir/latest"
+          elif [ ! -f "$tmpdir/latest/llms.txt" ]; then
+            src="$tmpdir/main"
+          else
+            src=""
+          fi
+          if [ -n "$src" ]; then
+            cp "$src/llms.txt" "$tmpdir/llms.txt"
+            cp "$src/llms-full.txt" "$tmpdir/llms-full.txt"
+            git -C "$tmpdir" add llms.txt llms-full.txt
+            if ! git -C "$tmpdir" diff --cached --quiet; then
+              git -C "$tmpdir" commit -m "Update root llms.txt and llms-full.txt"
+              git -C "$tmpdir" push origin gh-pages
+            fi
           fi

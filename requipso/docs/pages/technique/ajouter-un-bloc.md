@@ -138,7 +138,7 @@ Voir [Export des signatures de blocs](export-signatures.md) pour le détail.
     ```
 {% endraw %}
 
-2. Ajoutez la page dans `nav` de `requipso/docs/mkdocs.yml`.
+2. Ajoutez la page dans `nav` et dans `plugins.llmstxt.sections` de `requipso/docs/mkdocs.yml`.
 3. Ajoutez le bloc dans `FAMILIES` et `PAGES` de `requipso/docs/macros.py` (sinon il apparaît dans une
    famille « Autres », sans lien, dans le catalogue).
 4. Vérifiez avec `uv run mkdocs build -f requipso/docs/mkdocs.yml --strict`.

@@ -1,6 +1,6 @@
 site_name: Requipso
 site_description: Requêteur de données de santé piloté par Google Sheet
-# site_url est ajouté par le workflow GitHub au moment de la publication.
+site_url: !ENV [DOCS_SITE_URL, "https://ipsosante.github.io/requipso/"]
 docs_dir: pages
 site_dir: ../../site
 repo_url: https://github.com/ipsosante/requipso
@@ -64,9 +64,65 @@ plugins:
       module_name: macros
       on_error_fail: true
   - mike:
-      # GitHub Pages ne sert pas les liens symboliques : l'alias « latest » est une redirection.
-      alias_type: redirect
+      # GitHub Pages ne sert pas les liens symboliques : l'alias « latest » est copié
+      # afin de servir directement les pages HTML ainsi que llms.txt et les fichiers .md.
+      alias_type: copy
       canonical_version: latest
+  - llmstxt:
+      base_url: !ENV [LLMSTXT_BASE_URL, null]
+      full_output: llms-full.txt
+      markdown_description: |
+        Requipso est un requêteur de données de santé pour ipso santé, piloté par Google Sheet
+        (`Project`, `Inclusion`, `Descriptive_table`) et exécuté sur un export Parquet de la base RED.
+        Il produit un flowchart d'inclusion (CONSORT), un tableau descriptif multi-populations et des
+        listes de patients exportables en CSV.
+      sections:
+        Accueil:
+          - index.md: Présentation générale du produit, schéma de fonctionnement et vocabulaire.
+        Guide utilisateur:
+          - guide/demarrage.md: Prérequis initiaux (accès Google et RED, template, données, lancement).
+          - guide/google-sheet.md: Structure du Google Sheet template, onglets éditables et onglets 🔒 générés.
+          - guide/onglet-projet.md: Date de référence (B1) et populations du tableau descriptif (ligne 2).
+          - guide/onglet-inclusion.md: Flowchart d'inclusion, branches, Negation et Score.
+          - guide/onglet-tableau-descriptif.md: Variables descriptives, variable_type, statistiques et onglet 🔒 Results.
+          - guide/parametres.md: Paramètres communs (value, agg_func, post_func, date_sql, date de référence, supplementary_params).
+          - guide/combiner-blocs.md: Combiner plusieurs blocs avec AND / OR et propagation des dates.
+          - guide/application.md: Utilisation pas à pas de l'interface Marimo et export CSV des patients.
+          - guide/exemple-complet.md: Étude complète de bout en bout (diabétiques de type 2 suivis en MTR).
+          - guide/erreurs.md: Messages d'erreur courants et solutions.
+        Catalogue des blocs:
+          - blocs/index.md: Tableau récapitulatif de tous les blocs par famille (patient vs event).
+          - blocs/age.md: Âge du patient à la date de référence (Age).
+          - blocs/est-vivant.md: Patient vivant à la date de référence (EstVivant).
+          - blocs/genre.md: Genre déclaré du patient (Genre).
+          - blocs/departement.md: Département de résidence (Departement).
+          - blocs/code-postal.md: Code postal de résidence (CodePostal).
+          - blocs/paquet-annees.md: Tabagisme en paquets-années, structuré et/ou NLP (PaquetAnnees).
+          - blocs/medecin-traitant.md: Périodes de médecin traitant MT / MTR (MedecinTraitant).
+          - blocs/consultations.md: Consultations filtrées par motif, statut, centre ou praticien (Consultations).
+          - blocs/ald.md: Affections de longue durée (ALD).
+          - blocs/insurance.md: Couverture d'assurance maladie AMO, C2S, AME (Insurance).
+          - blocs/cim10.md: Antécédents codés en CIM10 (CIM10).
+          - blocs/cisp2.md: Antécédents codés en CISP2 (CISP2).
+          - blocs/prescription-atc.md: Prescriptions médicamenteuses par code ATC (PrescriptionATC).
+          - blocs/regex-prescription.md: Recherche textuelle par expression régulière dans les prescriptions (RegexPrescription).
+          - blocs/biometry.md: Mesures biométriques — poids, taille, tension, IMC (Biometry).
+          - blocs/formulaire.md: Score principal d'un formulaire patient — PHQ-9, GAD-7, EPWORTH (Formulaire).
+          - blocs/regex-nlp.md: Fonctionnement transversal de la recherche en texte libre (edsnlp et qualificatifs).
+          - blocs/regex-consultation.md: Recherche textuelle dans les notes de consultation (RegexConsultation).
+          - blocs/regex-patient-observation.md: Recherche textuelle dans les observations patient (RegexPatientObservation).
+        Fonctionnement interne:
+          - technique/architecture.md: Flux d'exécution, carte des modules Python et principes de conception.
+          - technique/donnees.md: Export RED (Parquet, schéma dbdocs), classe Data, io.py et google.py.
+          - technique/blocs-internes.md: Hiérarchie BaseBlock / TableBlock / CombinedBlock et cycle d'exécution.
+          - technique/parametres-internes.md: Modèles Pydantic BlockParams, coercition des cellules et expressions SQL.
+          - technique/chargement-sheet.md: Traduction du Sheet en pipelines (PipelineBuilder et registre des blocs).
+          - technique/pipeline.md: Graphe DAG d'inclusion, Negation et génération du flowchart CONSORT.
+          - technique/tableau-descriptif.md: Orchestration DescriptivePipeline, statistiques et upload vers Google Sheets.
+          - technique/nlp.md: Traitement NLP partagé via RegexProcessor et edsnlp.
+          - technique/ajouter-un-bloc.md: Tutoriel pas à pas pour implémenter et documenter un nouveau bloc.
+          - technique/export-signatures.md: Export des signatures vers 🔒 Blocks / 🔒 Enums et macros de documentation.
+          - technique/developpement.md: Installation, commandes qualité, build MkDocs, Docker et publication.
 
 markdown_extensions:
   - admonition

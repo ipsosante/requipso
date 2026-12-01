@@ -94,6 +94,7 @@ La documentation est dans le paquet (`requipso/docs/`, déclarée en `package-da
 | Images | `requipso/docs/pages/assets/` |
 | Macros (tableaux générés) | `requipso/docs/macros.py` |
 | Hooks (liens absolus en CI) | `requipso/docs/hooks.py` |
+| Index LLM (`llms.txt`, `llms-full.txt`) | généré par `mkdocs-llmstxt` (configuré dans `mkdocs.yml`, publié à la racine du site en CI) |
 
 `macros.py` réutilise `BlockExporter` de
 [`requipso/signature_exporter.py`](export-signatures.md) et fournit trois macros

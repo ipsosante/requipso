@@ -90,6 +90,7 @@ pretty = true
 [dependency-groups]
 docs = [
     "mike>=2.1",
+    "mkdocs-llmstxt>=0.5.1",
     "mkdocs-macros-plugin~=1.5.0",
     "mkdocs-material~=9.7.7",
 ]
