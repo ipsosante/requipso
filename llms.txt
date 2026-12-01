@@ -10,55 +10,55 @@ listes de patients exportables en CSV.
 
 ## Accueil
 
-- [Accueil](https://ipsosante.github.io/requipso/main/index.md): Présentation générale du produit, schéma de fonctionnement et vocabulaire.
+- [Accueil](https://ipsosante.github.io/requipso/latest/index.md): Présentation générale du produit, schéma de fonctionnement et vocabulaire.
 
 ## Guide utilisateur
 
-- [Démarrage](https://ipsosante.github.io/requipso/main/guide/demarrage/index.md): Prérequis initiaux (accès Google et RED, template, données, lancement).
-- [Le Google Sheet](https://ipsosante.github.io/requipso/main/guide/google-sheet/index.md): Structure du Google Sheet template, onglets éditables et onglets 🔒 générés.
-- [Onglet Project](https://ipsosante.github.io/requipso/main/guide/onglet-projet/index.md): Date de référence (B1) et populations du tableau descriptif (ligne 2).
-- [Onglet Inclusion](https://ipsosante.github.io/requipso/main/guide/onglet-inclusion/index.md): Flowchart d'inclusion, branches, Negation et Score.
-- [Onglet Descriptive_table](https://ipsosante.github.io/requipso/main/guide/onglet-tableau-descriptif/index.md): Variables descriptives, variable_type, statistiques et onglet 🔒 Results.
-- [Paramètres des blocs](https://ipsosante.github.io/requipso/main/guide/parametres/index.md): Paramètres communs (value, agg_func, post_func, date_sql, date de référence, supplementary_params).
-- [Combiner des blocs](https://ipsosante.github.io/requipso/main/guide/combiner-blocs/index.md): Combiner plusieurs blocs avec AND / OR et propagation des dates.
-- [Utiliser l'application](https://ipsosante.github.io/requipso/main/guide/application/index.md): Utilisation pas à pas de l'interface Marimo et export CSV des patients.
-- [Exemple complet](https://ipsosante.github.io/requipso/main/guide/exemple-complet/index.md): Étude complète de bout en bout (diabétiques de type 2 suivis en MTR).
-- [Erreurs fréquentes](https://ipsosante.github.io/requipso/main/guide/erreurs/index.md): Messages d'erreur courants et solutions.
+- [Démarrage](https://ipsosante.github.io/requipso/latest/guide/demarrage/index.md): Prérequis initiaux (accès Google et RED, template, données, lancement).
+- [Le Google Sheet](https://ipsosante.github.io/requipso/latest/guide/google-sheet/index.md): Structure du Google Sheet template, onglets éditables et onglets 🔒 générés.
+- [Onglet Project](https://ipsosante.github.io/requipso/latest/guide/onglet-projet/index.md): Date de référence (B1) et populations du tableau descriptif (ligne 2).
+- [Onglet Inclusion](https://ipsosante.github.io/requipso/latest/guide/onglet-inclusion/index.md): Flowchart d'inclusion, branches, Negation et Score.
+- [Onglet Descriptive_table](https://ipsosante.github.io/requipso/latest/guide/onglet-tableau-descriptif/index.md): Variables descriptives, variable_type, statistiques et onglet 🔒 Results.
+- [Paramètres des blocs](https://ipsosante.github.io/requipso/latest/guide/parametres/index.md): Paramètres communs (value, agg_func, post_func, date_sql, date de référence, supplementary_params).
+- [Combiner des blocs](https://ipsosante.github.io/requipso/latest/guide/combiner-blocs/index.md): Combiner plusieurs blocs avec AND / OR et propagation des dates.
+- [Utiliser l'application](https://ipsosante.github.io/requipso/latest/guide/application/index.md): Utilisation pas à pas de l'interface Marimo et export CSV des patients.
+- [Exemple complet](https://ipsosante.github.io/requipso/latest/guide/exemple-complet/index.md): Étude complète de bout en bout (diabétiques de type 2 suivis en MTR).
+- [Erreurs fréquentes](https://ipsosante.github.io/requipso/latest/guide/erreurs/index.md): Messages d'erreur courants et solutions.
 
 ## Catalogue des blocs
 
-- [Catalogue des blocs](https://ipsosante.github.io/requipso/main/blocs/index.md): Tableau récapitulatif de tous les blocs par famille (patient vs event).
-- [Age : âge du patient](https://ipsosante.github.io/requipso/main/blocs/age/index.md): Âge du patient à la date de référence (Age).
-- [EstVivant : patient vivant](https://ipsosante.github.io/requipso/main/blocs/est-vivant/index.md): Patient vivant à la date de référence (EstVivant).
-- [Genre : genre déclaré](https://ipsosante.github.io/requipso/main/blocs/genre/index.md): Genre déclaré du patient (Genre).
-- [Departement : département de résidence](https://ipsosante.github.io/requipso/main/blocs/departement/index.md): Département de résidence (Departement).
-- [CodePostal : code postal de résidence](https://ipsosante.github.io/requipso/main/blocs/code-postal/index.md): Code postal de résidence (CodePostal).
-- [PaquetAnnees : tabagisme en paquets-années](https://ipsosante.github.io/requipso/main/blocs/paquet-annees/index.md): Tabagisme en paquets-années, structuré et/ou NLP (PaquetAnnees).
-- [MedecinTraitant : médecin traitant (MT / MTR)](https://ipsosante.github.io/requipso/main/blocs/medecin-traitant/index.md): Périodes de médecin traitant MT / MTR (MedecinTraitant).
-- [Consultations : consultations](https://ipsosante.github.io/requipso/main/blocs/consultations/index.md): Consultations filtrées par motif, statut, centre ou praticien (Consultations).
-- [ALD : affections de longue durée](https://ipsosante.github.io/requipso/main/blocs/ald/index.md): Affections de longue durée (ALD).
-- [Insurance : couverture d'assurance maladie](https://ipsosante.github.io/requipso/main/blocs/insurance/index.md): Couverture d'assurance maladie AMO, C2S, AME (Insurance).
-- [CIM10 : antécédents codés en CIM10](https://ipsosante.github.io/requipso/main/blocs/cim10/index.md): Antécédents codés en CIM10 (CIM10).
-- [CISP2 : antécédents codés en CISP2](https://ipsosante.github.io/requipso/main/blocs/cisp2/index.md): Antécédents codés en CISP2 (CISP2).
-- [PrescriptionATC : prescriptions par classe ATC](https://ipsosante.github.io/requipso/main/blocs/prescription-atc/index.md): Prescriptions médicamenteuses par code ATC (PrescriptionATC).
-- [RegexPrescription : recherche textuelle dans les prescriptions](https://ipsosante.github.io/requipso/main/blocs/regex-prescription/index.md): Recherche textuelle par expression régulière dans les prescriptions (RegexPrescription).
-- [Biometry : mesures biométriques](https://ipsosante.github.io/requipso/main/blocs/biometry/index.md): Mesures biométriques — poids, taille, tension, IMC (Biometry).
-- [Formulaire : score d'un formulaire](https://ipsosante.github.io/requipso/main/blocs/formulaire/index.md): Score principal d'un formulaire patient — PHQ-9, GAD-7, EPWORTH (Formulaire).
-- [Recherche dans le texte libre](https://ipsosante.github.io/requipso/main/blocs/regex-nlp/index.md): Fonctionnement transversal de la recherche en texte libre (edsnlp et qualificatifs).
-- [RegexConsultation : recherche dans les notes de consultation](https://ipsosante.github.io/requipso/main/blocs/regex-consultation/index.md): Recherche textuelle dans les notes de consultation (RegexConsultation).
-- [RegexPatientObservation : recherche dans les observations patient](https://ipsosante.github.io/requipso/main/blocs/regex-patient-observation/index.md): Recherche textuelle dans les observations patient (RegexPatientObservation).
+- [Catalogue des blocs](https://ipsosante.github.io/requipso/latest/blocs/index.md): Tableau récapitulatif de tous les blocs par famille (patient vs event).
+- [Age : âge du patient](https://ipsosante.github.io/requipso/latest/blocs/age/index.md): Âge du patient à la date de référence (Age).
+- [EstVivant : patient vivant](https://ipsosante.github.io/requipso/latest/blocs/est-vivant/index.md): Patient vivant à la date de référence (EstVivant).
+- [Genre : genre déclaré](https://ipsosante.github.io/requipso/latest/blocs/genre/index.md): Genre déclaré du patient (Genre).
+- [Departement : département de résidence](https://ipsosante.github.io/requipso/latest/blocs/departement/index.md): Département de résidence (Departement).
+- [CodePostal : code postal de résidence](https://ipsosante.github.io/requipso/latest/blocs/code-postal/index.md): Code postal de résidence (CodePostal).
+- [PaquetAnnees : tabagisme en paquets-années](https://ipsosante.github.io/requipso/latest/blocs/paquet-annees/index.md): Tabagisme en paquets-années, structuré et/ou NLP (PaquetAnnees).
+- [MedecinTraitant : médecin traitant (MT / MTR)](https://ipsosante.github.io/requipso/latest/blocs/medecin-traitant/index.md): Périodes de médecin traitant MT / MTR (MedecinTraitant).
+- [Consultations : consultations](https://ipsosante.github.io/requipso/latest/blocs/consultations/index.md): Consultations filtrées par motif, statut, centre ou praticien (Consultations).
+- [ALD : affections de longue durée](https://ipsosante.github.io/requipso/latest/blocs/ald/index.md): Affections de longue durée (ALD).
+- [Insurance : couverture d'assurance maladie](https://ipsosante.github.io/requipso/latest/blocs/insurance/index.md): Couverture d'assurance maladie AMO, C2S, AME (Insurance).
+- [CIM10 : antécédents codés en CIM10](https://ipsosante.github.io/requipso/latest/blocs/cim10/index.md): Antécédents codés en CIM10 (CIM10).
+- [CISP2 : antécédents codés en CISP2](https://ipsosante.github.io/requipso/latest/blocs/cisp2/index.md): Antécédents codés en CISP2 (CISP2).
+- [PrescriptionATC : prescriptions par classe ATC](https://ipsosante.github.io/requipso/latest/blocs/prescription-atc/index.md): Prescriptions médicamenteuses par code ATC (PrescriptionATC).
+- [RegexPrescription : recherche textuelle dans les prescriptions](https://ipsosante.github.io/requipso/latest/blocs/regex-prescription/index.md): Recherche textuelle par expression régulière dans les prescriptions (RegexPrescription).
+- [Biometry : mesures biométriques](https://ipsosante.github.io/requipso/latest/blocs/biometry/index.md): Mesures biométriques — poids, taille, tension, IMC (Biometry).
+- [Formulaire : score d'un formulaire](https://ipsosante.github.io/requipso/latest/blocs/formulaire/index.md): Score principal d'un formulaire patient — PHQ-9, GAD-7, EPWORTH (Formulaire).
+- [Recherche dans le texte libre](https://ipsosante.github.io/requipso/latest/blocs/regex-nlp/index.md): Fonctionnement transversal de la recherche en texte libre (edsnlp et qualificatifs).
+- [RegexConsultation : recherche dans les notes de consultation](https://ipsosante.github.io/requipso/latest/blocs/regex-consultation/index.md): Recherche textuelle dans les notes de consultation (RegexConsultation).
+- [RegexPatientObservation : recherche dans les observations patient](https://ipsosante.github.io/requipso/latest/blocs/regex-patient-observation/index.md): Recherche textuelle dans les observations patient (RegexPatientObservation).
 
 ## Fonctionnement interne
 
-- [Architecture](https://ipsosante.github.io/requipso/main/technique/architecture/index.md): Flux d'exécution, carte des modules Python et principes de conception.
-- [Données et stockage](https://ipsosante.github.io/requipso/main/technique/donnees/index.md): Export RED (Parquet, schéma dbdocs), classe Data, io.py et google.py.
-- [Les blocs : fonctionnement interne](https://ipsosante.github.io/requipso/main/technique/blocs-internes/index.md): Hiérarchie BaseBlock / TableBlock / CombinedBlock et cycle d'exécution.
-- [Les paramètres : BlockParams](https://ipsosante.github.io/requipso/main/technique/parametres-internes/index.md): Modèles Pydantic BlockParams, coercition des cellules et expressions SQL.
-- [Chargement du Google Sheet](https://ipsosante.github.io/requipso/main/technique/chargement-sheet/index.md): Traduction du Sheet en pipelines (PipelineBuilder et registre des blocs).
-- [Le pipeline d'inclusion](https://ipsosante.github.io/requipso/main/technique/pipeline/index.md): Graphe DAG d'inclusion, Negation et génération du flowchart CONSORT.
-- [Le tableau descriptif](https://ipsosante.github.io/requipso/main/technique/tableau-descriptif/index.md): Orchestration DescriptivePipeline, statistiques et upload vers Google Sheets.
-- [Traitement du texte : RegexProcessor](https://ipsosante.github.io/requipso/main/technique/nlp/index.md): Traitement NLP partagé via RegexProcessor et edsnlp.
-- [Ajouter un bloc](https://ipsosante.github.io/requipso/main/technique/ajouter-un-bloc/index.md): Tutoriel pas à pas pour implémenter et documenter un nouveau bloc.
-- [Export des signatures de blocs](https://ipsosante.github.io/requipso/main/technique/export-signatures/index.md): Export des signatures vers 🔒 Blocks / 🔒 Enums et macros de documentation.
-- [Développement](https://ipsosante.github.io/requipso/main/technique/developpement/index.md): Installation, commandes qualité, build MkDocs, Docker et publication.
+- [Architecture](https://ipsosante.github.io/requipso/latest/technique/architecture/index.md): Flux d'exécution, carte des modules Python et principes de conception.
+- [Données et stockage](https://ipsosante.github.io/requipso/latest/technique/donnees/index.md): Export RED (Parquet, schéma dbdocs), classe Data, io.py et google.py.
+- [Les blocs : fonctionnement interne](https://ipsosante.github.io/requipso/latest/technique/blocs-internes/index.md): Hiérarchie BaseBlock / TableBlock / CombinedBlock et cycle d'exécution.
+- [Les paramètres : BlockParams](https://ipsosante.github.io/requipso/latest/technique/parametres-internes/index.md): Modèles Pydantic BlockParams, coercition des cellules et expressions SQL.
+- [Chargement du Google Sheet](https://ipsosante.github.io/requipso/latest/technique/chargement-sheet/index.md): Traduction du Sheet en pipelines (PipelineBuilder et registre des blocs).
+- [Le pipeline d'inclusion](https://ipsosante.github.io/requipso/latest/technique/pipeline/index.md): Graphe DAG d'inclusion, Negation et génération du flowchart CONSORT.
+- [Le tableau descriptif](https://ipsosante.github.io/requipso/latest/technique/tableau-descriptif/index.md): Orchestration DescriptivePipeline, statistiques et upload vers Google Sheets.
+- [Traitement du texte : RegexProcessor](https://ipsosante.github.io/requipso/latest/technique/nlp/index.md): Traitement NLP partagé via RegexProcessor et edsnlp.
+- [Ajouter un bloc](https://ipsosante.github.io/requipso/latest/technique/ajouter-un-bloc/index.md): Tutoriel pas à pas pour implémenter et documenter un nouveau bloc.
+- [Export des signatures de blocs](https://ipsosante.github.io/requipso/latest/technique/export-signatures/index.md): Export des signatures vers 🔒 Blocks / 🔒 Enums et macros de documentation.
+- [Développement](https://ipsosante.github.io/requipso/latest/technique/developpement/index.md): Installation, commandes qualité, build MkDocs, Docker et publication.
 

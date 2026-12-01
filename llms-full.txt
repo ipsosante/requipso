@@ -48,19 +48,19 @@ Pour l'instant, il est nécessaire de disposer des données *en local sur votre 
 
   ______________________________________________________________________
 
-  Le [guide utilisateur](https://ipsosante.github.io/requipso/main/guide/demarrage/index.md) explique pas à pas comment remplir le Google Sheet et lancer l'application. Aucune connaissance technique n'est requise.
+  Le [guide utilisateur](https://ipsosante.github.io/requipso/latest/guide/demarrage/index.md) explique pas à pas comment remplir le Google Sheet et lancer l'application. Aucune connaissance technique n'est requise.
 
 - **Je cherche un bloc précis**
 
   ______________________________________________________________________
 
-  Le [catalogue des blocs](https://ipsosante.github.io/requipso/main/blocs/index.md) décrit chaque bloc : ce qu'il calcule, les données utilisées, ses paramètres et des exemples prêts à copier.
+  Le [catalogue des blocs](https://ipsosante.github.io/requipso/latest/blocs/index.md) décrit chaque bloc : ce qu'il calcule, les données utilisées, ses paramètres et des exemples prêts à copier.
 
 - **Je veux contribuer au code**
 
   ______________________________________________________________________
 
-  La section [fonctionnement interne](https://ipsosante.github.io/requipso/main/technique/architecture/index.md) décrit l'architecture, le cycle d'exécution d'un bloc et explique comment [ajouter un nouveau bloc](https://ipsosante.github.io/requipso/main/technique/ajouter-un-bloc/index.md).
+  La section [fonctionnement interne](https://ipsosante.github.io/requipso/latest/technique/architecture/index.md) décrit l'architecture, le cycle d'exécution d'un bloc et explique comment [ajouter un nouveau bloc](https://ipsosante.github.io/requipso/latest/technique/ajouter-un-bloc/index.md).
 
 ## Vocabulaire
 
@@ -119,34 +119,34 @@ Un onglet de navigateur s'ouvre automatiquement. Au premier lancement, un autre 
 
 L'image Docker démarre directement l'application sur le port `2718`. Ouvrez l'URL du service fournie par la plateforme.
 
-La suite (choix des données, de la feuille et lancement) est décrite dans [Utiliser l'application](https://ipsosante.github.io/requipso/main/guide/application/index.md).
+La suite (choix des données, de la feuille et lancement) est décrite dans [Utiliser l'application](https://ipsosante.github.io/requipso/latest/guide/application/index.md).
 
 ## 5. Et ensuite ?
 
 Le parcours conseillé pour une première étude :
 
-1. Lire la [présentation du Google Sheet](https://ipsosante.github.io/requipso/main/guide/google-sheet/index.md) ;
-1. Renseigner l'[onglet Project](https://ipsosante.github.io/requipso/main/guide/onglet-projet/index.md) (date de référence) ;
-1. Construire le flowchart dans l'[onglet Inclusion](https://ipsosante.github.io/requipso/main/guide/onglet-inclusion/index.md) ;
+1. Lire la [présentation du Google Sheet](https://ipsosante.github.io/requipso/latest/guide/google-sheet/index.md) ;
+1. Renseigner l'[onglet Project](https://ipsosante.github.io/requipso/latest/guide/onglet-projet/index.md) (date de référence) ;
+1. Construire le flowchart dans l'[onglet Inclusion](https://ipsosante.github.io/requipso/latest/guide/onglet-inclusion/index.md) ;
 1. Lancer une première fois l'application pour vérifier le flowchart ;
-1. Choisir les populations et remplir l'[onglet Descriptive_table](https://ipsosante.github.io/requipso/main/guide/onglet-tableau-descriptif/index.md) ;
+1. Choisir les populations et remplir l'[onglet Descriptive_table](https://ipsosante.github.io/requipso/latest/guide/onglet-tableau-descriptif/index.md) ;
 1. Relancer et consulter les résultats.
 
-L'[exemple complet](https://ipsosante.github.io/requipso/main/guide/exemple-complet/index.md) déroule ce parcours sur une étude réelle.
+L'[exemple complet](https://ipsosante.github.io/requipso/latest/guide/exemple-complet/index.md) déroule ce parcours sur une étude réelle.
 
 # Le Google Sheet
 
 Toute la définition d'une étude tient dans un Google Sheet copié depuis le **template**. Requipso lit certains onglets et en écrit d'autres. Les onglets dont le nom commence par 🔒 sont remplis automatiquement : **ne les modifiez pas à la main**.
 
-| Onglet              | Vous le remplissez ? | Rôle                                                                                                                                                            |
-| ------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Project`           | Oui                  | Date de référence de l'étude et liste des populations à décrire. Voir [Onglet Project](https://ipsosante.github.io/requipso/main/guide/onglet-projet/index.md). |
-| `Explications`      | Non (à lire)         | Aide-mémoire intégré au template.                                                                                                                               |
-| `Inclusion`         | Oui                  | Les étapes du flowchart d'inclusion. Voir [Onglet Inclusion](https://ipsosante.github.io/requipso/main/guide/onglet-inclusion/index.md).                        |
-| `Descriptive_table` | Oui                  | Les variables du tableau descriptif. Voir [Onglet Descriptive_table](https://ipsosante.github.io/requipso/main/guide/onglet-tableau-descriptif/index.md).       |
-| `🔒 Results`        | Non                  | Le tableau descriptif calculé, réécrit à chaque exécution.                                                                                                      |
-| `🔒 Blocks`         | Non                  | Référence : la liste des blocs disponibles, leur description et leurs valeurs par défaut.                                                                       |
-| `🔒 Definitions`    | Non                  | Référence : les paramètres spécifiques de chaque bloc (à mettre dans `supplementary_params`).                                                                   |
+| Onglet              | Vous le remplissez ? | Rôle                                                                                                                                                              |
+| ------------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Project`           | Oui                  | Date de référence de l'étude et liste des populations à décrire. Voir [Onglet Project](https://ipsosante.github.io/requipso/latest/guide/onglet-projet/index.md). |
+| `Explications`      | Non (à lire)         | Aide-mémoire intégré au template.                                                                                                                                 |
+| `Inclusion`         | Oui                  | Les étapes du flowchart d'inclusion. Voir [Onglet Inclusion](https://ipsosante.github.io/requipso/latest/guide/onglet-inclusion/index.md).                        |
+| `Descriptive_table` | Oui                  | Les variables du tableau descriptif. Voir [Onglet Descriptive_table](https://ipsosante.github.io/requipso/latest/guide/onglet-tableau-descriptif/index.md).       |
+| `🔒 Results`        | Non                  | Le tableau descriptif calculé, réécrit à chaque exécution.                                                                                                        |
+| `🔒 Blocks`         | Non                  | Référence : la liste des blocs disponibles, leur description et leurs valeurs par défaut.                                                                         |
+| `🔒 Definitions`    | Non                  | Référence : les paramètres spécifiques de chaque bloc (à mettre dans `supplementary_params`).                                                                     |
 
 ## Règles générales de saisie
 
@@ -156,7 +156,7 @@ Ces règles valent pour les onglets `Inclusion` et `Descriptive_table`.
 
 **Une ligne sans `block_type` est ignorée.** Vous pouvez donc laisser des lignes vides, ou écrire des notes dans une ligne sans bloc.
 
-**Une cellule vide signifie « valeur par défaut du bloc ».** Par exemple, le bloc `Age` a par défaut `post_func = x>=18` : si vous laissez `post_func` vide, Requipso garde les patients majeurs. Pour obtenir la valeur brute (l'âge lui-même), il faut écrire explicitement `x`. Les valeurs par défaut de chaque bloc sont indiquées dans le [catalogue des blocs](https://ipsosante.github.io/requipso/main/blocs/index.md) et dans l'onglet `🔒 Blocks`.
+**Une cellule vide signifie « valeur par défaut du bloc ».** Par exemple, le bloc `Age` a par défaut `post_func = x>=18` : si vous laissez `post_func` vide, Requipso garde les patients majeurs. Pour obtenir la valeur brute (l'âge lui-même), il faut écrire explicitement `x`. Les valeurs par défaut de chaque bloc sont indiquées dans le [catalogue des blocs](https://ipsosante.github.io/requipso/latest/blocs/index.md) et dans l'onglet `🔒 Blocks`.
 
 **Les listes de valeurs** s'écrivent au choix :
 
@@ -165,7 +165,7 @@ Ces règles valent pour les onglets `Inclusion` et `Descriptive_table`.
 
 **Les cases à cocher** (colonne `expose_date_for_future_references`) doivent être de vraies cases à cocher Google Sheet (valeurs `TRUE` / `FALSE`).
 
-**Les dates** s'écrivent `JJ/MM/AAAA` dans l'onglet `Project`. Dans les formules SQL, on écrit `DATE 'AAAA-MM-JJ'` (voir [Paramètres](https://ipsosante.github.io/requipso/main/guide/parametres/index.md)).
+**Les dates** s'écrivent `JJ/MM/AAAA` dans l'onglet `Project`. Dans les formules SQL, on écrit `DATE 'AAAA-MM-JJ'` (voir [Paramètres](https://ipsosante.github.io/requipso/latest/guide/parametres/index.md)).
 
 ## Ce que Requipso écrit dans votre feuille et votre Drive
 
@@ -193,7 +193,7 @@ Format obligatoire : `JJ/MM/AAAA` (ex. `31/12/2023`).
 
 Une date de référence par patient
 
-Il est aussi possible d'utiliser une date propre à chaque patient (par exemple la date de son premier diagnostic de diabète) pour certains blocs. C'est le rôle de la colonne `reference_date_block` : voir [Paramètres](https://ipsosante.github.io/requipso/main/guide/parametres/#date-de-reference-par-patient).
+Il est aussi possible d'utiliser une date propre à chaque patient (par exemple la date de son premier diagnostic de diabète) pour certains blocs. C'est le rôle de la colonne `reference_date_block` : voir [Paramètres](https://ipsosante.github.io/requipso/latest/guide/parametres/#date-de-reference-par-patient).
 
 ## Les populations (ligne 2)
 
@@ -211,7 +211,7 @@ Les populations ne sont utilisées que pour le tableau descriptif. Vous pouvez c
 
 Changer la date de référence
 
-L'application ne recalcule l'inclusion que si l'onglet `Inclusion` a changé. Si vous modifiez **uniquement** la date de référence, rechargez la page de l'application (ou relancez-la) pour forcer un recalcul complet. Voir [Utiliser l'application](https://ipsosante.github.io/requipso/main/guide/application/#recalcul-automatique).
+L'application ne recalcule l'inclusion que si l'onglet `Inclusion` a changé. Si vous modifiez **uniquement** la date de référence, rechargez la page de l'application (ou relancez-la) pour forcer un recalcul complet. Voir [Utiliser l'application](https://ipsosante.github.io/requipso/latest/guide/application/#recalcul-automatique).
 
 # Onglet `Inclusion`
 
@@ -219,7 +219,7 @@ L'onglet `Inclusion` décrit le **flowchart d'inclusion** : une suite d'étapes,
 
 ## Le principe
 
-- Chaque **étape** est une boîte du flowchart. Elle est définie par une ligne (ou un [groupe de lignes](https://ipsosante.github.io/requipso/main/guide/combiner-blocs/index.md)) de l'onglet.
+- Chaque **étape** est une boîte du flowchart. Elle est définie par une ligne (ou un [groupe de lignes](https://ipsosante.github.io/requipso/latest/guide/combiner-blocs/index.md)) de l'onglet.
 - Une étape applique un **bloc** (ex. `Age`) qui calcule une valeur par patient, puis une condition (ex. `x>=18`) qui dit si le patient est **retenu** (`TRUE`) ou **exclu** (`FALSE` ou vide).
 - Une étape n'est évaluée que sur les patients **retenus par son étape parente**. Le nombre affiché `(n=…)` est le nombre de patients retenus ; la boîte « Excluded » affiche la différence avec le parent.
 - Tout en haut, une boîte `Patients` indique le nombre total de patients de la base.
@@ -233,12 +233,12 @@ Dans l'onglet `Inclusion`, la valeur finale d'un bloc (après `post_func`) doit 
 | Colonne                             | Obligatoire      | Description                                                                                                                                                                                                                          |
 | ----------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `block_name`                        | Oui              | Nom **unique** de l'étape. Il sert à y faire référence ailleurs (`parent_step`, `reference_date_block`, populations). Préférez des noms courts sans caractères spéciaux (ex. `adultes`, `diabete_t2`).                               |
-| `block_type`                        | Oui              | Le bloc à utiliser, par ex. `Age`, `CIM10`, `Consultations`. Voir le [catalogue](https://ipsosante.github.io/requipso/main/blocs/index.md). Une ligne sans `block_type` est ignorée.                                                 |
+| `block_type`                        | Oui              | Le bloc à utiliser, par ex. `Age`, `CIM10`, `Consultations`. Voir le [catalogue](https://ipsosante.github.io/requipso/latest/blocs/index.md). Une ligne sans `block_type` est ignorée.                                               |
 | `parent_step`                       | Non              | Le `block_name` de l'étape parente. **Vide = l'étape définie juste au-dessus dans la feuille.** Doit rester vide pour la toute première étape. **`-`** = critère détaché, hors flowchart, utilisable dans un bloc [`Score`](#score). |
 | `text`                              | Non              | Texte affiché dans la boîte du flowchart (ex. `Patients majeurs`).                                                                                                                                                                   |
 | `excluded_text`                     | Non              | Texte de la boîte d'exclusion à droite (ex. `Mineurs`). Vide = pas de boîte d'exclusion.                                                                                                                                             |
-| `operator`                          | Pour les groupes | `AND` ou `OR`, uniquement sur les lignes 2, 3… d'un groupe. Voir [Combiner des blocs](https://ipsosante.github.io/requipso/main/guide/combiner-blocs/index.md).                                                                      |
-| `expose_date_for_future_references` | Pour les groupes | Case à cocher. Dans un groupe, indique si les dates de cette ligne sont utilisables par `reference_date_block`. Voir [Combiner des blocs](https://ipsosante.github.io/requipso/main/guide/combiner-blocs/#dates-dun-groupe).         |
+| `operator`                          | Pour les groupes | `AND` ou `OR`, uniquement sur les lignes 2, 3… d'un groupe. Voir [Combiner des blocs](https://ipsosante.github.io/requipso/latest/guide/combiner-blocs/index.md).                                                                    |
+| `expose_date_for_future_references` | Pour les groupes | Case à cocher. Dans un groupe, indique si les dates de cette ligne sont utilisables par `reference_date_block`. Voir [Combiner des blocs](https://ipsosante.github.io/requipso/latest/guide/combiner-blocs/#dates-dun-groupe).       |
 | `value`                             | Selon le bloc    | La valeur principale du bloc (codes CIM10, libellé de biométrie…). Pour `Negation`, le nom de l'étape à inverser ; pour `Score`, les noms des critères à compter.                                                                    |
 | `agg_func`                          | Non              | Comment résumer plusieurs événements d'un patient (ex. `COUNT(x)`). Nécessaire pour les blocs de type `event` (qui peuvent produire plus d'une valeur par patient)                                                                   |
 | `post_func`                         | Non              | La condition finale (ex. `x>=18`).                                                                                                                                                                                                   |
@@ -247,7 +247,7 @@ Dans l'onglet `Inclusion`, la valeur finale d'un bloc (après `post_func`) doit 
 | `reference_date_sql`                | Non              | Quelle date prendre dans `reference_date_block` (défaut `MIN(start_date)`).                                                                                                                                                          |
 | `supplementary_params`              | Non              | Paramètres spécifiques au bloc, au format `{"nom": valeur}`.                                                                                                                                                                         |
 
-Les colonnes `value` à `supplementary_params` sont détaillées dans [Paramètres des blocs](https://ipsosante.github.io/requipso/main/guide/parametres/index.md).
+Les colonnes `value` à `supplementary_params` sont détaillées dans [Paramètres des blocs](https://ipsosante.github.io/requipso/latest/guide/parametres/index.md).
 
 ## Exemple : une chaîne simple
 
@@ -315,7 +315,7 @@ Dans le flowchart, les deux étapes sont remplacées par un losange portant le `
 
 Règles du bloc `Negation` :
 
-- `value` contient le `block_name` de l'étape à inverser, définie **plus haut**. Cette étape peut être un [groupe de lignes](https://ipsosante.github.io/requipso/main/guide/combiner-blocs/index.md) mais pas la première étape de l'onglet.
+- `value` contient le `block_name` de l'étape à inverser, définie **plus haut**. Cette étape peut être un [groupe de lignes](https://ipsosante.github.io/requipso/latest/guide/combiner-blocs/index.md) mais pas la première étape de l'onglet.
 - `parent_step` reste vide : le parent est celui de l'étape inversée.
 - `excluded_text` reste vide, sur l'étape `Negation` **et** sur l'étape inversée : les patients non retenus d'une branche ne sont pas exclus, ils sont dans l'autre branche.
 - Les autres colonnes de paramètres (`post_func`, `date_sql`, `supplementary_params`…) restent vides, et `Negation` ne peut pas être groupée avec d'autres lignes.
@@ -326,7 +326,7 @@ Règles du bloc `Negation` :
 
 Pour retenir les patients qui remplissent **au moins *k *critères parmi* n*** (par exemple au moins 3 critères sur 7, comme pour un syndrome métabolique ou un score diagnostique) :
 
-1. Définissez chaque critère comme un **bloc détaché** en écrivant **`-`** dans `parent_step`. Un bloc détaché n'apparaît pas dans le flowchart et ne casse pas l'enchaînement des étapes ; il peut lui-même être un [groupe de lignes](https://ipsosante.github.io/requipso/main/guide/combiner-blocs/index.md) (`AND`/`OR`).
+1. Définissez chaque critère comme un **bloc détaché** en écrivant **`-`** dans `parent_step`. Un bloc détaché n'apparaît pas dans le flowchart et ne casse pas l'enchaînement des étapes ; il peut lui-même être un [groupe de lignes](https://ipsosante.github.io/requipso/latest/guide/combiner-blocs/index.md) (`AND`/`OR`).
 1. Ajoutez ensuite une étape de type **`Score`** qui liste ces critères dans `value` (séparés par `|` ou `,`) et fixe le seuil dans `post_func` (ex. `x >= 3`).
 
 | block_name     | parent_step | operator | text               | excluded_text | block_type     | value                     | post_func  |
@@ -361,13 +361,13 @@ Dans l'onglet `Descriptive_table`, `Score` peut aussi compter ces mêmes critèr
 
 # Onglet `Descriptive_table`
 
-L'onglet `Descriptive_table` décrit les **variables** du tableau descriptif. Chaque variable est calculée pour chacune des [populations](https://ipsosante.github.io/requipso/main/guide/onglet-projet/#les-populations-ligne-2) déclarées dans l'onglet `Project`. Le résultat est écrit dans l'onglet `🔒 Results`.
+L'onglet `Descriptive_table` décrit les **variables** du tableau descriptif. Chaque variable est calculée pour chacune des [populations](https://ipsosante.github.io/requipso/latest/guide/onglet-projet/#les-populations-ligne-2) déclarées dans l'onglet `Project`. Le résultat est écrit dans l'onglet `🔒 Results`.
 
 La struture de cet onglet est très proche de l'onglet `Inclusion`
 
 ## Le principe
 
-- Une ligne (ou un [groupe de lignes](https://ipsosante.github.io/requipso/main/guide/combiner-blocs/index.md)) = une variable du tableau.
+- Une ligne (ou un [groupe de lignes](https://ipsosante.github.io/requipso/latest/guide/combiner-blocs/index.md)) = une variable du tableau.
 - On utilise les **mêmes blocs** que dans l'onglet `Inclusion`, mais leur résultat n'a pas à être vrai/faux : ce peut être un nombre (âge, IMC), une catégorie (genre) ou un booléen (diabétique ou non).
 - La colonne `variable_type` indique comment résumer la variable.
 
@@ -376,18 +376,18 @@ La struture de cet onglet est très proche de l'onglet `Inclusion`
 | Colonne                                                                                                            | Obligatoire      | Description                                                                                                                                              |
 | ------------------------------------------------------------------------------------------------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `block_name`                                                                                                       | Oui              | Nom unique de la variable. **Il doit être différent de tous les noms de l'onglet `Inclusion`.** C'est ce nom qui apparaît comme titre dans `🔒 Results`. |
-| `block_type`                                                                                                       | Oui              | Le bloc à utiliser (voir le [catalogue](https://ipsosante.github.io/requipso/main/blocs/index.md)).                                                      |
+| `block_type`                                                                                                       | Oui              | Le bloc à utiliser (voir le [catalogue](https://ipsosante.github.io/requipso/latest/blocs/index.md)).                                                    |
 | `variable_type`                                                                                                    | Oui              | `boolean`, `numerical` ou `categorical` (voir ci-dessous).                                                                                               |
 | `variable_description`                                                                                             | Non              | Libellé lisible, affiché dans la barre de progression de l'application.                                                                                  |
 | `subsets`                                                                                                          | Non              | Découpage en classes (variables numériques) ou regroupement de catégories (voir ci-dessous).                                                             |
 | `operator`                                                                                                         | Pour les groupes | `AND` / `OR`, comme dans l'onglet `Inclusion`.                                                                                                           |
-| `value`, `agg_func`, `post_func`, `date_sql`, `reference_date_block`, `reference_date_sql`, `supplementary_params` | Non              | Identiques à l'onglet `Inclusion`. Voir [Paramètres](https://ipsosante.github.io/requipso/main/guide/parametres/index.md).                               |
+| `value`, `agg_func`, `post_func`, `date_sql`, `reference_date_block`, `reference_date_sql`, `supplementary_params` | Non              | Identiques à l'onglet `Inclusion`. Voir [Paramètres](https://ipsosante.github.io/requipso/latest/guide/parametres/index.md).                             |
 
 Référencer une étape d'inclusion
 
 `reference_date_block` peut pointer vers une étape de l'onglet `Inclusion` (ex. la date du premier diagnostic) ou vers une variable définie plus haut dans cet onglet.
 
-De même, le bloc [`Score`](https://ipsosante.github.io/requipso/main/guide/onglet-inclusion/#score) peut compter des critères détachés (`parent_step = -`) définis dans l'onglet `Inclusion` ou des variables booléennes définies plus haut dans `Descriptive_table` : laissez `post_func` vide (ou `x`) avec `variable_type = numerical` pour obtenir le score brut, ou écrivez une condition (ex. `x >= 3`) avec `variable_type = boolean`. Une étape du flowchart (sans `-`) ne peut pas être comptée par `Score`, et `post_func` devient obligatoire si `Score` est une ligne d'un groupe `AND`/`OR`. `Negation` n'est pas utilisable dans cet onglet.
+De même, le bloc [`Score`](https://ipsosante.github.io/requipso/latest/guide/onglet-inclusion/#score) peut compter des critères détachés (`parent_step = -`) définis dans l'onglet `Inclusion` ou des variables booléennes définies plus haut dans `Descriptive_table` : laissez `post_func` vide (ou `x`) avec `variable_type = numerical` pour obtenir le score brut, ou écrivez une condition (ex. `x >= 3`) avec `variable_type = boolean`. Une étape du flowchart (sans `-`) ne peut pas être comptée par `Score`, et `post_func` devient obligatoire si `Score` est une ligne d'un groupe `AND`/`OR`. `Negation` n'est pas utilisable dans cet onglet.
 
 ## Choisir `variable_type` et `post_func`
 
@@ -666,7 +666,7 @@ Un groupe est **une seule boîte** du flowchart, avec le `text` de la première 
 
 # Utiliser l'application
 
-L'application Requipso s'ouvre dans le navigateur (voir [Démarrage](https://ipsosante.github.io/requipso/main/guide/demarrage/#4-lancer-lapplication)). Elle se lit de haut en bas : chaque section n'apparaît que lorsque la précédente est complète.
+L'application Requipso s'ouvre dans le navigateur (voir [Démarrage](https://ipsosante.github.io/requipso/latest/guide/demarrage/#4-lancer-lapplication)). Elle se lit de haut en bas : chaque section n'apparaît que lorsque la précédente est complète.
 
 ## 1. Choisir le dossier de données
 
@@ -703,7 +703,7 @@ Seul l'onglet `Inclusion` est surveillé. Si vous changez **uniquement** la date
 
 ### En cas d'erreur
 
-Si quelque chose ne va pas dans la feuille, l'application affiche un encadré rouge avec le message d'erreur. Le message utile est en général la **dernière ligne**. La page [Erreurs fréquentes](https://ipsosante.github.io/requipso/main/guide/erreurs/index.md) explique les messages les plus courants.
+Si quelque chose ne va pas dans la feuille, l'application affiche un encadré rouge avec le message d'erreur. Le message utile est en général la **dernière ligne**. La page [Erreurs fréquentes](https://ipsosante.github.io/requipso/latest/guide/erreurs/index.md) explique les messages les plus courants.
 
 Le message « pipeline non exécutée, pas de tableau descriptif disponible » signifie que l'inclusion n'a pas abouti : corrigez d'abord l'onglet `Inclusion`. Si l'inclusion réussit mais que le tableau descriptif échoue, l'encadré rouge apparaît dans la section du tableau : corrigez l'onglet `Descriptive_table` puis recliquez.
 
@@ -752,7 +752,7 @@ Les populations sont renseignées en dernier, une fois les étapes d'inclusion n
 Ce qu'il faut remarquer :
 
 - `vivants` et `adultes` utilisent les valeurs par défaut (`post_func` = `x` et `x>=18`), calculées à la date de référence.
-- `diabete` est un [groupe](https://ipsosante.github.io/requipso/main/guide/combiner-blocs/index.md) : code CIM10 `E11…` **ou** code CISP2 `T90…` **ou** antidiabétique non insulinique (ATC `A10B…`). Seuls les codes fournissent leur date (cases cochées), pour pouvoir dater le diagnostic plus loin.
+- `diabete` est un [groupe](https://ipsosante.github.io/requipso/latest/guide/combiner-blocs/index.md) : code CIM10 `E11…` **ou** code CISP2 `T90…` **ou** antidiabétique non insulinique (ATC `A10B…`). Seuls les codes fournissent leur date (cases cochées), pour pouvoir dater le diagnostic plus loin.
 - `diabete_mtr` utilise le paramètre par défaut `mtr_only = true` de `MedecinTraitant` et ne garde que les périodes de MTR **en cours** à la date de référence.
 
 Premier lancement : vérifiez le flowchart et les effectifs avant d'aller plus loin.
@@ -777,7 +777,7 @@ Ce qu'il faut remarquer :
 
 ## 4. Lancer et lire les résultats
 
-Cliquez sur **« (re)lancer la pipeline »**. Comme l'onglet `Inclusion` n'a pas changé depuis le premier lancement, seul le tableau descriptif est recalculé. Le tableau apparaît dans l'onglet `🔒 Results` avec trois colonnes (`adultes`, `diabete`, `diabete_mtr`) et, pour chaque variable, les statistiques décrites dans [Onglet Descriptive_table](https://ipsosante.github.io/requipso/main/guide/onglet-tableau-descriptif/#les-statistiques-calculees).
+Cliquez sur **« (re)lancer la pipeline »**. Comme l'onglet `Inclusion` n'a pas changé depuis le premier lancement, seul le tableau descriptif est recalculé. Le tableau apparaît dans l'onglet `🔒 Results` avec trois colonnes (`adultes`, `diabete`, `diabete_mtr`) et, pour chaque variable, les statistiques décrites dans [Onglet Descriptive_table](https://ipsosante.github.io/requipso/latest/guide/onglet-tableau-descriptif/#les-statistiques-calculees).
 
 Enfin, exportez si besoin la liste des patients de `diabete_mtr` depuis la section **Liste de patients** de l'application.
 
@@ -811,15 +811,15 @@ Utilisez la recherche de votre navigateur (`Ctrl`+`F` ou `Cmd`+`F`) avec un morc
 
 ## Noms d'étapes et références
 
-| Message                                                                     | Cause et solution                                                                                                                                                                 |
-| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Unknown block type: '…'. Available: […]`                                   | Le `block_type` est mal orthographié. La liste des blocs valides est affichée dans le message (et dans le [catalogue](https://ipsosante.github.io/requipso/main/blocs/index.md)). |
-| `Step … already exists`                                                     | Deux étapes portent le même `block_name`. Les noms doivent être uniques.                                                                                                          |
-| `Step … already exists in inclusion pipeline, use a different name`         | Une variable de `Descriptive_table` porte le nom d'une étape d'`Inclusion`. Renommez la variable.                                                                                 |
-| `Parent step … not found`                                                   | Le `parent_step` ne correspond à aucune étape **située plus haut**. Vérifiez l'orthographe et l'ordre des lignes.                                                                 |
-| `A parent step is not permitted for the first step`                         | La première étape ne doit pas avoir de `parent_step`.                                                                                                                             |
-| `reference_date_block '…' not found — it must appear earlier in the sheet.` | Le bloc de référence n'existe pas ou est défini plus bas. Déplacez-le au-dessus.                                                                                                  |
-| `KeyError: 'dates'`                                                         | Le `reference_date_block` désigne un bloc **sans dates** (ex. `Genre`), ou un groupe dont aucune ligne n'est cochée dans `expose_date_for_future_references`.                     |
+| Message                                                                     | Cause et solution                                                                                                                                                                   |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Unknown block type: '…'. Available: […]`                                   | Le `block_type` est mal orthographié. La liste des blocs valides est affichée dans le message (et dans le [catalogue](https://ipsosante.github.io/requipso/latest/blocs/index.md)). |
+| `Step … already exists`                                                     | Deux étapes portent le même `block_name`. Les noms doivent être uniques.                                                                                                            |
+| `Step … already exists in inclusion pipeline, use a different name`         | Une variable de `Descriptive_table` porte le nom d'une étape d'`Inclusion`. Renommez la variable.                                                                                   |
+| `Parent step … not found`                                                   | Le `parent_step` ne correspond à aucune étape **située plus haut**. Vérifiez l'orthographe et l'ordre des lignes.                                                                   |
+| `A parent step is not permitted for the first step`                         | La première étape ne doit pas avoir de `parent_step`.                                                                                                                               |
+| `reference_date_block '…' not found — it must appear earlier in the sheet.` | Le bloc de référence n'existe pas ou est défini plus bas. Déplacez-le au-dessus.                                                                                                    |
+| `KeyError: 'dates'`                                                         | Le `reference_date_block` désigne un bloc **sans dates** (ex. `Genre`), ou un groupe dont aucune ligne n'est cochée dans `expose_date_for_future_references`.                       |
 
 ## Groupes de lignes
 
@@ -831,7 +831,7 @@ Utilisez la recherche de votre navigateur (`Ctrl`+`F` ou `Cmd`+`F`) avec un morc
 
 ## Blocs détachés, `Score` et `Negation`
 
-Voir [Score](https://ipsosante.github.io/requipso/main/guide/onglet-inclusion/#score) et [Negation](https://ipsosante.github.io/requipso/main/guide/onglet-inclusion/#negation).
+Voir [Score](https://ipsosante.github.io/requipso/latest/guide/onglet-inclusion/#score) et [Negation](https://ipsosante.github.io/requipso/latest/guide/onglet-inclusion/#negation).
 
 | Message                                                                   | Cause et solution                                                                                                      |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -859,16 +859,16 @@ Voir [Score](https://ipsosante.github.io/requipso/main/guide/onglet-inclusion/#s
 
 ## Paramètres
 
-| Message                                                 | Cause et solution                                                                                                                                                                                               |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Field required` (sur `value`)                          | Ce bloc exige une `value` (ex. `Biometry` : le libellé de la mesure).                                                                                                                                           |
-| `Input should be a valid list` (sur `value`)            | La valeur a été lue comme un nombre (ex. code postal seul). Écrivez-la sous forme de liste : `["75011"]`. Voir [value](https://ipsosante.github.io/requipso/main/guide/parametres/#value-la-valeur-principale). |
-| `Extra inputs are not permitted`                        | Un nom de paramètre de `supplementary_params` n'existe pas pour ce bloc. Vérifiez la fiche du bloc.                                                                                                             |
-| `Must contain 'start_date' or 'end_date'`               | `date_sql` ou `reference_date_sql` ne mentionne aucune date.                                                                                                                                                    |
-| `cannot compare 'date/datetime/time' to a string value` | Une date fixe est écrite comme un texte. Écrivez `DATE '2024-01-01'`.                                                                                                                                           |
-| `unsupported function 'mean'`                           | Utilisez `AVG(x)`. Voir les [fonctions disponibles](https://ipsosante.github.io/requipso/main/guide/parametres/#agg_func-resumer-plusieurs-evenements).                                                         |
-| `SQLSyntaxError` / `SQLInterfaceError`                  | La formule `agg_func`, `post_func` ou `date_sql` est mal écrite (parenthèse, guillemet ou mot-clé manquant).                                                                                                    |
-| `Specified edsnlp pipe '…' not found in edsnlp.pipes.`  | Le nom après `edsnlp.` ne correspond à aucun pipeline NLP. Voir [Recherche dans le texte libre](https://ipsosante.github.io/requipso/main/blocs/regex-nlp/index.md).                                            |
+| Message                                                 | Cause et solution                                                                                                                                                                                                 |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Field required` (sur `value`)                          | Ce bloc exige une `value` (ex. `Biometry` : le libellé de la mesure).                                                                                                                                             |
+| `Input should be a valid list` (sur `value`)            | La valeur a été lue comme un nombre (ex. code postal seul). Écrivez-la sous forme de liste : `["75011"]`. Voir [value](https://ipsosante.github.io/requipso/latest/guide/parametres/#value-la-valeur-principale). |
+| `Extra inputs are not permitted`                        | Un nom de paramètre de `supplementary_params` n'existe pas pour ce bloc. Vérifiez la fiche du bloc.                                                                                                               |
+| `Must contain 'start_date' or 'end_date'`               | `date_sql` ou `reference_date_sql` ne mentionne aucune date.                                                                                                                                                      |
+| `cannot compare 'date/datetime/time' to a string value` | Une date fixe est écrite comme un texte. Écrivez `DATE '2024-01-01'`.                                                                                                                                             |
+| `unsupported function 'mean'`                           | Utilisez `AVG(x)`. Voir les [fonctions disponibles](https://ipsosante.github.io/requipso/latest/guide/parametres/#agg_func-resumer-plusieurs-evenements).                                                         |
+| `SQLSyntaxError` / `SQLInterfaceError`                  | La formule `agg_func`, `post_func` ou `date_sql` est mal écrite (parenthèse, guillemet ou mot-clé manquant).                                                                                                      |
+| `Specified edsnlp pipe '…' not found in edsnlp.pipes.`  | Le nom après `edsnlp.` ne correspond à aucun pipeline NLP. Voir [Recherche dans le texte libre](https://ipsosante.github.io/requipso/latest/blocs/regex-nlp/index.md).                                            |
 
 ## Tableau descriptif
 
@@ -885,8 +885,8 @@ Pas de message d'erreur, mais un résultat surprenant ? Quelques pistes :
 - **Une étape à 0 patient** : vérifiez la `value` (codes avec la bonne casse, ex. `E11` et non `e11`), et le `date_sql` (une période trop étroite).
 - **Un `date_sql` sans effet** : sur un bloc sans dates (`Genre`, `Departement`, `CodePostal`, `RegexPatientObservation`), `date_sql` est ignoré sans message d'erreur.
 - **Trop de patients exclus après une branche** : un `parent_step` vide désigne l'étape écrite juste au-dessus, pas forcément celle de votre branche.
-- **Beaucoup de `missing`** dans le tableau : c'est normal pour les blocs qui comptent des événements, voir [`COALESCE`](https://ipsosante.github.io/requipso/main/guide/onglet-tableau-descriptif/#boolean).
-- **La date de référence a changé mais pas les effectifs** : rechargez la page de l'application (voir [Recalcul automatique](https://ipsosante.github.io/requipso/main/guide/application/#recalcul-automatique)).
+- **Beaucoup de `missing`** dans le tableau : c'est normal pour les blocs qui comptent des événements, voir [`COALESCE`](https://ipsosante.github.io/requipso/latest/guide/onglet-tableau-descriptif/#boolean).
+- **La date de référence a changé mais pas les effectifs** : rechargez la page de l'application (voir [Recalcul automatique](https://ipsosante.github.io/requipso/latest/guide/application/#recalcul-automatique)).
 # Catalogue des blocs
 
 # Catalogue des blocs
@@ -895,28 +895,28 @@ Un **bloc** est une brique de requête : il lit une ou plusieurs tables de la ba
 
 Le tableau ci-dessous est généré automatiquement à partir du code : il liste toujours les blocs réellement disponibles.
 
-| Famille            | Bloc                                                                                                            | Niveau  | Daté | Description                                                                                                                                                                                             |
-| ------------------ | --------------------------------------------------------------------------------------------------------------- | ------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Patient            | [`Age`](https://ipsosante.github.io/requipso/main/blocs/age/index.md)                                           | patient | oui  | Retourne l'âge du patient en années au moment de la référence.                                                                                                                                          |
-| Patient            | [`EstVivant`](https://ipsosante.github.io/requipso/main/blocs/est-vivant/index.md)                              | patient | oui  | Retourne un booléen indiquant si le patient est vivant.                                                                                                                                                 |
-| Patient            | [`Genre`](https://ipsosante.github.io/requipso/main/blocs/genre/index.md)                                       | patient | non  | Retourne le genre déclaré du patient.                                                                                                                                                                   |
-| Patient            | [`Departement`](https://ipsosante.github.io/requipso/main/blocs/departement/index.md)                           | patient | non  | Retourne le département du patient.                                                                                                                                                                     |
-| Patient            | [`CodePostal`](https://ipsosante.github.io/requipso/main/blocs/code-postal/index.md)                            | patient | non  | Retourne le code postal du patient.                                                                                                                                                                     |
-| Patient            | [`PaquetAnnees`](https://ipsosante.github.io/requipso/main/blocs/paquet-annees/index.md)                        | patient | oui  | Retourne le nombre de paquets-annees (smoking_pack_years) du patient renseignée dans l'EMR                                                                                                              |
-| Parcours de soins  | [`MedecinTraitant`](https://ipsosante.github.io/requipso/main/blocs/medecin-traitant/index.md)                  | event   | oui  | Retourne les périodes de MT / MTR du patient (selon paramètres)                                                                                                                                         |
-| Parcours de soins  | [`Consultations`](https://ipsosante.github.io/requipso/main/blocs/consultations/index.md)                       | event   | oui  | Retourne les consultations du patient.                                                                                                                                                                  |
-| Couverture         | [`ALD`](https://ipsosante.github.io/requipso/main/blocs/ald/index.md)                                           | event   | oui  | Retourne les codes ALD du patient matchant les critères spécifiés.                                                                                                                                      |
-| Couverture         | [`Insurance`](https://ipsosante.github.io/requipso/main/blocs/insurance/index.md)                               | event   | oui  | Retourne les différentes couvertures d'assurance du patient.                                                                                                                                            |
-| Antécédents        | [`CIM10`](https://ipsosante.github.io/requipso/main/blocs/cim10/index.md)                                       | event   | oui  | Retourne, à partir des antécédents d'un patient, les codes CIM10 correspondant.                                                                                                                         |
-| Antécédents        | [`CISP2`](https://ipsosante.github.io/requipso/main/blocs/cisp2/index.md)                                       | event   | oui  | Retourne, à partir des antécédents d'un patient, les codes CISP2 correspondant.                                                                                                                         |
-| Prescriptions      | [`PrescriptionATC`](https://ipsosante.github.io/requipso/main/blocs/prescription-atc/index.md)                  | event   | oui  | Retourne un booléen indiquant si on a un match de la recherche dans les prescription sur le code ATC.                                                                                                   |
-| Prescriptions      | [`RegexPrescription`](https://ipsosante.github.io/requipso/main/blocs/regex-prescription/index.md)              | event   | oui  | Retourne un booléen indiquant si on a un match de la recherche dans les prescriptions (nom commercial ou dénomination officielle).                                                                      |
-| Biométrie          | [`Biometry`](https://ipsosante.github.io/requipso/main/blocs/biometry/index.md)                                 | event   | oui  | Retourne la biométrie demandée du patient.                                                                                                                                                              |
-| Formulaires        | [`Formulaire`](https://ipsosante.github.io/requipso/main/blocs/formulaire/index.md)                             | event   | oui  | Retourne la réponse principale (score) du formulaire demandé.                                                                                                                                           |
-| Texte libre (NLP)  | [`RegexConsultation`](https://ipsosante.github.io/requipso/main/blocs/regex-consultation/index.md)              | event   | oui  | Retourne les entités extraites des notes de consultation du patient correspondant à la regex ou à la pipe edsnlp spécifiée.                                                                             |
-| Texte libre (NLP)  | [`RegexPatientObservation`](https://ipsosante.github.io/requipso/main/blocs/regex-patient-observation/index.md) | event   | non  | Retourne les entités extraites des notes d'observations du patient correspondant à la regex ou à la pipe edsnlp spécifiée.                                                                              |
-| Branches et scores | [`Negation`](https://ipsosante.github.io/requipso/main/guide/onglet-inclusion/#negation)                        | patient | non  | Complément d'une étape : patients de l'étape parente non retenus par l'étape indiquée dans value. Permet de créer la branche « sinon ».                                                                 |
-| Branches et scores | [`Score`](https://ipsosante.github.io/requipso/main/guide/onglet-inclusion/#score)                              | patient | non  | Compte le nombre de critères (blocs booléens) remplis par chaque patient. Utiliser post_func (ex. x >= 3) pour filtrer sur un seuil, ou laisser post_func vide / à 'x' pour obtenir le score numérique. |
+| Famille            | Bloc                                                                                                              | Niveau  | Daté | Description                                                                                                                                                                                             |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- | ------- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Patient            | [`Age`](https://ipsosante.github.io/requipso/latest/blocs/age/index.md)                                           | patient | oui  | Retourne l'âge du patient en années au moment de la référence.                                                                                                                                          |
+| Patient            | [`EstVivant`](https://ipsosante.github.io/requipso/latest/blocs/est-vivant/index.md)                              | patient | oui  | Retourne un booléen indiquant si le patient est vivant.                                                                                                                                                 |
+| Patient            | [`Genre`](https://ipsosante.github.io/requipso/latest/blocs/genre/index.md)                                       | patient | non  | Retourne le genre déclaré du patient.                                                                                                                                                                   |
+| Patient            | [`Departement`](https://ipsosante.github.io/requipso/latest/blocs/departement/index.md)                           | patient | non  | Retourne le département du patient.                                                                                                                                                                     |
+| Patient            | [`CodePostal`](https://ipsosante.github.io/requipso/latest/blocs/code-postal/index.md)                            | patient | non  | Retourne le code postal du patient.                                                                                                                                                                     |
+| Patient            | [`PaquetAnnees`](https://ipsosante.github.io/requipso/latest/blocs/paquet-annees/index.md)                        | patient | oui  | Retourne le nombre de paquets-annees (smoking_pack_years) du patient renseignée dans l'EMR                                                                                                              |
+| Parcours de soins  | [`MedecinTraitant`](https://ipsosante.github.io/requipso/latest/blocs/medecin-traitant/index.md)                  | event   | oui  | Retourne les périodes de MT / MTR du patient (selon paramètres)                                                                                                                                         |
+| Parcours de soins  | [`Consultations`](https://ipsosante.github.io/requipso/latest/blocs/consultations/index.md)                       | event   | oui  | Retourne les consultations du patient.                                                                                                                                                                  |
+| Couverture         | [`ALD`](https://ipsosante.github.io/requipso/latest/blocs/ald/index.md)                                           | event   | oui  | Retourne les codes ALD du patient matchant les critères spécifiés.                                                                                                                                      |
+| Couverture         | [`Insurance`](https://ipsosante.github.io/requipso/latest/blocs/insurance/index.md)                               | event   | oui  | Retourne les différentes couvertures d'assurance du patient.                                                                                                                                            |
+| Antécédents        | [`CIM10`](https://ipsosante.github.io/requipso/latest/blocs/cim10/index.md)                                       | event   | oui  | Retourne, à partir des antécédents d'un patient, les codes CIM10 correspondant.                                                                                                                         |
+| Antécédents        | [`CISP2`](https://ipsosante.github.io/requipso/latest/blocs/cisp2/index.md)                                       | event   | oui  | Retourne, à partir des antécédents d'un patient, les codes CISP2 correspondant.                                                                                                                         |
+| Prescriptions      | [`PrescriptionATC`](https://ipsosante.github.io/requipso/latest/blocs/prescription-atc/index.md)                  | event   | oui  | Retourne un booléen indiquant si on a un match de la recherche dans les prescription sur le code ATC.                                                                                                   |
+| Prescriptions      | [`RegexPrescription`](https://ipsosante.github.io/requipso/latest/blocs/regex-prescription/index.md)              | event   | oui  | Retourne un booléen indiquant si on a un match de la recherche dans les prescriptions (nom commercial ou dénomination officielle).                                                                      |
+| Biométrie          | [`Biometry`](https://ipsosante.github.io/requipso/latest/blocs/biometry/index.md)                                 | event   | oui  | Retourne la biométrie demandée du patient.                                                                                                                                                              |
+| Formulaires        | [`Formulaire`](https://ipsosante.github.io/requipso/latest/blocs/formulaire/index.md)                             | event   | oui  | Retourne la réponse principale (score) du formulaire demandé.                                                                                                                                           |
+| Texte libre (NLP)  | [`RegexConsultation`](https://ipsosante.github.io/requipso/latest/blocs/regex-consultation/index.md)              | event   | oui  | Retourne les entités extraites des notes de consultation du patient correspondant à la regex ou à la pipe edsnlp spécifiée.                                                                             |
+| Texte libre (NLP)  | [`RegexPatientObservation`](https://ipsosante.github.io/requipso/latest/blocs/regex-patient-observation/index.md) | event   | non  | Retourne les entités extraites des notes d'observations du patient correspondant à la regex ou à la pipe edsnlp spécifiée.                                                                              |
+| Branches et scores | [`Negation`](https://ipsosante.github.io/requipso/latest/guide/onglet-inclusion/#negation)                        | patient | non  | Complément d'une étape : patients de l'étape parente non retenus par l'étape indiquée dans value. Permet de créer la branche « sinon ».                                                                 |
+| Branches et scores | [`Score`](https://ipsosante.github.io/requipso/latest/guide/onglet-inclusion/#score)                              | patient | non  | Compte le nombre de critères (blocs booléens) remplis par chaque patient. Utiliser post_func (ex. x >= 3) pour filtrer sur un seuil, ou laisser post_func vide / à 'x' pour obtenir le score numérique. |
 
 ## Deux familles de blocs
 
@@ -938,7 +938,7 @@ Chaque fiche suit le même plan :
 1. **Exemples** de lignes à copier dans le Google Sheet.
 1. **Points d'attention**.
 
-Pour le fonctionnement général des colonnes `value`, `agg_func`, `post_func` et `date_sql`, voir [Paramètres des blocs](https://ipsosante.github.io/requipso/main/guide/parametres/index.md). Les blocs qui recherchent dans le texte libre partagent une page commune : [Recherche dans le texte libre](https://ipsosante.github.io/requipso/main/blocs/regex-nlp/index.md).
+Pour le fonctionnement général des colonnes `value`, `agg_func`, `post_func` et `date_sql`, voir [Paramètres des blocs](https://ipsosante.github.io/requipso/latest/guide/parametres/index.md). Les blocs qui recherchent dans le texte libre partagent une page commune : [Recherche dans le texte libre](https://ipsosante.github.io/requipso/latest/blocs/regex-nlp/index.md).
 
 # `Age` : âge du patient
 
@@ -1181,7 +1181,7 @@ Ce bloc n'a pas de paramètre spécifique : la colonne `supplementary_params` re
 
 ## Points d'attention
 
-- Le filtre porte sur les **2 premiers caractères** : les départements d'outre-mer (`971`, `972`…) sont tous regroupés sous `97`. Utilisez [`CodePostal`](https://ipsosante.github.io/requipso/main/blocs/code-postal/index.md) pour plus de précision.
+- Le filtre porte sur les **2 premiers caractères** : les départements d'outre-mer (`971`, `972`…) sont tous regroupés sous `97`. Utilisez [`CodePostal`](https://ipsosante.github.io/requipso/latest/blocs/code-postal/index.md) pour plus de précision.
 - Pour la Corse, les codes postaux commencent par `20` (pas `2A`/`2B`).
 - Pour un département **seul**, écrivez `["75"]` ou `["06"]` plutôt que `75` : un nombre isolé peut perdre son zéro ou provoquer l'erreur `Input should be a valid list`.
 - Environ 7 % des patients n'ont pas de code postal renseigné.
@@ -1242,8 +1242,8 @@ Ce bloc n'a pas de paramètre spécifique : la colonne `supplementary_params` re
 
 ## Points d'attention
 
-- La correspondance est exacte : `7501` ne trouve pas `75011`. Pour un préfixe, utilisez [`Departement`](https://ipsosante.github.io/requipso/main/blocs/departement/index.md) ou `post_func = x LIKE '750%'` avec `value` vide.
-- Écrivez les codes avec leur zéro initial (`06000`, pas `6000`). Pour un code **seul**, préférez la forme liste `["06000"]` : un nombre isolé peut perdre son zéro ou provoquer l'erreur `Input should be a valid list` (voir [value](https://ipsosante.github.io/requipso/main/guide/parametres/#value-la-valeur-principale)).
+- La correspondance est exacte : `7501` ne trouve pas `75011`. Pour un préfixe, utilisez [`Departement`](https://ipsosante.github.io/requipso/latest/blocs/departement/index.md) ou `post_func = x LIKE '750%'` avec `value` vide.
+- Écrivez les codes avec leur zéro initial (`06000`, pas `6000`). Pour un code **seul**, préférez la forme liste `["06000"]` : un nombre isolé peut perdre son zéro ou provoquer l'erreur `Input should be a valid list` (voir [value](https://ipsosante.github.io/requipso/latest/guide/parametres/#value-la-valeur-principale)).
 - Ce bloc n'a pas de date : pas de `date_sql`.
 
 # `PaquetAnnees` : tabagisme en paquets-années
@@ -1434,7 +1434,7 @@ Renvoie les consultations du patient, éventuellement filtrées par motif, statu
 | `medical_center_initials`            | Centre ipso (initiales).               | `StM`, `Nat`, `Our`, `Ita`, `RiL`, `Bro`, `Men`, `StH`, `SMi`, `Bor`                                                                                                                        |
 | `health_professional_names`          | Professionnel, au format `Prénom Nom`. | `Marie Dupont`                                                                                                                                                                              |
 
-La liste complète des valeurs est dans [`RED.dbml`](https://ipsosante.github.io/requipso/main/technique/donnees/index.md).
+La liste complète des valeurs est dans [`RED.dbml`](https://ipsosante.github.io/requipso/latest/technique/donnees/index.md).
 
 ## Paramètres
 
@@ -1547,7 +1547,7 @@ Ce bloc n'a pas de paramètre spécifique : la colonne `supplementary_params` re
 
 ## Points d'attention
 
-- Avec `value` vide, le bloc ne trouve **aucune** ALD. Pour « au moins une ALD quelle qu'elle soit », utilisez `value = .*` ou le bloc [`Insurance`](https://ipsosante.github.io/requipso/main/blocs/insurance/index.md) avec `value = ALD`.
+- Avec `value` vide, le bloc ne trouve **aucune** ALD. Pour « au moins une ALD quelle qu'elle soit », utilisez `value = .*` ou le bloc [`Insurance`](https://ipsosante.github.io/requipso/latest/blocs/insurance/index.md) avec `value = ALD`.
 - Les codes sont interprétés comme des expressions régulières : `30.*` signifie « `30` suivi de n'importe quoi » (donc `30`, `30.1`, `30.17`…).
 - Une grande partie des lignes de `patient_ald` n'a pas de code renseigné : ces ALD ne sont jamais trouvées par ce bloc.
 - Un code seul comme `08` peut être lu comme un nombre par Google Sheet : écrivez `["08"]` en cas d'erreur `Input should be a valid list`.
@@ -1694,7 +1694,7 @@ Ce bloc n'a pas de paramètre spécifique : la colonne `supplementary_params` re
 
 ## Points d'attention
 
-- Le bloc ne trouve que les pathologies **reconnues et codées** dans les antécédents. Une pathologie écrite en texte libre mais non reconnue n'est pas trouvée : complétez si besoin avec [`RegexPatientObservation`](https://ipsosante.github.io/requipso/main/blocs/regex-patient-observation/index.md) dans un [groupe](https://ipsosante.github.io/requipso/main/guide/combiner-blocs/index.md) `OR`.
+- Le bloc ne trouve que les pathologies **reconnues et codées** dans les antécédents. Une pathologie écrite en texte libre mais non reconnue n'est pas trouvée : complétez si besoin avec [`RegexPatientObservation`](https://ipsosante.github.io/requipso/latest/blocs/regex-patient-observation/index.md) dans un [groupe](https://ipsosante.github.io/requipso/latest/guide/combiner-blocs/index.md) `OR`.
 - Un code CIM10 sans pathologie ipso équivalente ne trouvera jamais rien.
 - Les dates d'un antécédent ne disent pas s'il s'agit du début ou de la fin de la maladie ; elles peuvent être absentes. Un `date_sql` élimine les antécédents sans date.
 - Les codes doivent être en **majuscules** (`E11`, pas `e11`).
@@ -1714,7 +1714,7 @@ Fiche du bloc `CISP2`
 
 ## Ce que fait le bloc
 
-Recherche dans les **antécédents** du patient les pathologies correspondant à des codes CISP2 (Classification internationale des soins primaires). Il fonctionne exactement comme [`CIM10`](https://ipsosante.github.io/requipso/main/blocs/cim10/index.md), avec la terminologie CISP2.
+Recherche dans les **antécédents** du patient les pathologies correspondant à des codes CISP2 (Classification internationale des soins primaires). Il fonctionne exactement comme [`CIM10`](https://ipsosante.github.io/requipso/latest/blocs/cim10/index.md), avec la terminologie CISP2.
 
 ## Données utilisées
 
@@ -1765,7 +1765,7 @@ Ce bloc n'a pas de paramètre spécifique : la colonne `supplementary_params` re
 
 ## Points d'attention
 
-Les mêmes que pour [`CIM10`](https://ipsosante.github.io/requipso/main/blocs/cim10/#points-dattention). Comme chaque pathologie ipso est reliée à la fois à un code CIM10 et à un code CISP2, les deux blocs trouvent souvent les mêmes patients : combinez-les en `OR` pour être exhaustif.
+Les mêmes que pour [`CIM10`](https://ipsosante.github.io/requipso/latest/blocs/cim10/#points-dattention). Comme chaque pathologie ipso est reliée à la fois à un code CIM10 et à un code CISP2, les deux blocs trouvent souvent les mêmes patients : combinez-les en `OR` pour être exhaustif.
 
 # `PrescriptionATC` : prescriptions par classe ATC
 
@@ -1859,9 +1859,9 @@ Fiche du bloc `RegexPrescription`
 
 ## Ce que fait le bloc
 
-Recherche des médicaments par leur **nom** dans les prescriptions (nom commercial ou dénomination commune). C'est utile quand on ne connaît pas le code ATC ou qu'on veut cibler une spécialité précise ; sinon, [`PrescriptionATC`](https://ipsosante.github.io/requipso/main/blocs/prescription-atc/index.md) est plus fiable et plus rapide.
+Recherche des médicaments par leur **nom** dans les prescriptions (nom commercial ou dénomination commune). C'est utile quand on ne connaît pas le code ATC ou qu'on veut cibler une spécialité précise ; sinon, [`PrescriptionATC`](https://ipsosante.github.io/requipso/latest/blocs/prescription-atc/index.md) est plus fiable et plus rapide.
 
-Le fonctionnement des motifs, des pipelines `edsnlp.xxx` et des qualificatifs est décrit dans [Recherche dans le texte libre](https://ipsosante.github.io/requipso/main/blocs/regex-nlp/index.md).
+Le fonctionnement des motifs, des pipelines `edsnlp.xxx` et des qualificatifs est décrit dans [Recherche dans le texte libre](https://ipsosante.github.io/requipso/latest/blocs/regex-nlp/index.md).
 
 ## Données utilisées
 
@@ -1913,7 +1913,7 @@ Le fonctionnement des motifs, des pipelines `edsnlp.xxx` et des qualificatifs es
 
 ## Points d'attention
 
-- Écrivez les motifs **sans accents** ; la casse n'a pas d'importance (`doliprane` trouve `DOLIPRANE`). Voir [Recherche dans le texte libre](https://ipsosante.github.io/requipso/main/blocs/regex-nlp/#1-des-motifs-expressions-regulieres).
+- Écrivez les motifs **sans accents** ; la casse n'a pas d'importance (`doliprane` trouve `DOLIPRANE`). Voir [Recherche dans le texte libre](https://ipsosante.github.io/requipso/latest/blocs/regex-nlp/#1-des-motifs-expressions-regulieres).
 - Les prescriptions **sans posologie** sont ignorées.
 - `COUNT(x)` compte les mentions × lignes de posologie, pas les prescriptions : une prescription renouvelée avec deux posologies compte pour 2. Préférez un critère « au moins une » (`x >= 1`).
 - Les qualificatifs (négation, hypothèse…) ont peu de sens sur un nom de médicament ; ils restent appliqués par défaut mais n'écartent en pratique rien.
@@ -2092,7 +2092,7 @@ Ce bloc n'a pas de paramètre spécifique : la colonne `supplementary_params` re
 
 # Recherche dans le texte libre
 
-Les blocs [`RegexConsultation`](https://ipsosante.github.io/requipso/main/blocs/regex-consultation/index.md) et [`RegexPatientObservation`](https://ipsosante.github.io/requipso/main/blocs/regex-patient-observation/index.md) recherchent des mots ou expressions dans le **texte libre** du dossier médical (notes de consultation, antécédents…). Ils reposent sur la bibliothèque de traitement du langage [edsnlp](https://aphp.github.io/edsnlp/), développée par l'AP-HP pour les textes médicaux en français.
+Les blocs [`RegexConsultation`](https://ipsosante.github.io/requipso/latest/blocs/regex-consultation/index.md) et [`RegexPatientObservation`](https://ipsosante.github.io/requipso/latest/blocs/regex-patient-observation/index.md) recherchent des mots ou expressions dans le **texte libre** du dossier médical (notes de consultation, antécédents…). Ils reposent sur la bibliothèque de traitement du langage [edsnlp](https://aphp.github.io/edsnlp/), développée par l'AP-HP pour les textes médicaux en français.
 
 Ils sont utiles quand l'information n'est pas codée : un symptôme, une habitude de vie, une pathologie mal reconnue…
 
@@ -2148,7 +2148,7 @@ La liste complète est dans la [documentation edsnlp](https://aphp.github.io/eds
 
 Un seul pipeline à la fois
 
-`edsnlp.xxx` doit être la **seule** valeur de la cellule. Pour combiner plusieurs pipelines, ou un pipeline et des motifs, utilisez un [groupe](https://ipsosante.github.io/requipso/main/guide/combiner-blocs/index.md) `OR`.
+`edsnlp.xxx` doit être la **seule** valeur de la cellule. Pour combiner plusieurs pipelines, ou un pipeline et des motifs, utilisez un [groupe](https://ipsosante.github.io/requipso/latest/guide/combiner-blocs/index.md) `OR`.
 
 ## Les qualificatifs : négation, hypothèse…
 
@@ -2198,7 +2198,7 @@ Fiche du bloc `RegexConsultation`
 
 Recherche des mots ou expressions dans les **notes de consultation** (observation et conclusion rédigées par le praticien). Par défaut, il garde les patients ayant au moins une mention, hors négations et hypothèses.
 
-Le fonctionnement des motifs, des pipelines `edsnlp.xxx` et des qualificatifs est décrit dans [Recherche dans le texte libre](https://ipsosante.github.io/requipso/main/blocs/regex-nlp/index.md).
+Le fonctionnement des motifs, des pipelines `edsnlp.xxx` et des qualificatifs est décrit dans [Recherche dans le texte libre](https://ipsosante.github.io/requipso/latest/blocs/regex-nlp/index.md).
 
 ## Données utilisées
 
@@ -2254,7 +2254,7 @@ Le fonctionnement des motifs, des pipelines `edsnlp.xxx` et des qualificatifs es
 ## Points d'attention
 
 - Si l'observation ou la conclusion est vide, seule l'autre partie est analysée ; les consultations sans aucun texte sont ignorées.
-- Écrivez les motifs **sans accents** (voir [Recherche dans le texte libre](https://ipsosante.github.io/requipso/main/blocs/regex-nlp/#1-des-motifs-expressions-regulieres)).
+- Écrivez les motifs **sans accents** (voir [Recherche dans le texte libre](https://ipsosante.github.io/requipso/latest/blocs/regex-nlp/#1-des-motifs-expressions-regulieres)).
 - `COUNT(x)` compte les **mentions**, pas les consultations : une note qui cite trois fois « asthme » compte pour 3.
 - Les consultations annulées ne sont pas filtrées : leur texte est analysé s'il existe.
 
@@ -2274,7 +2274,7 @@ Fiche du bloc `RegexPatientObservation`
 
 Recherche des mots ou expressions dans les **observations patient** du dossier : antécédents médicaux et chirurgicaux, mode de vie, allergies, prévention… Par défaut, il garde les patients ayant au moins une mention, hors négations et hypothèses.
 
-Le fonctionnement des motifs, des pipelines `edsnlp.xxx` et des qualificatifs est décrit dans [Recherche dans le texte libre](https://ipsosante.github.io/requipso/main/blocs/regex-nlp/index.md).
+Le fonctionnement des motifs, des pipelines `edsnlp.xxx` et des qualificatifs est décrit dans [Recherche dans le texte libre](https://ipsosante.github.io/requipso/latest/blocs/regex-nlp/index.md).
 
 ## Données utilisées
 
@@ -2290,19 +2290,19 @@ Le fonctionnement des motifs, des pipelines `edsnlp.xxx` et des qualificatifs es
 
 Rubriques disponibles pour `patient_observation_label` :
 
-| Rubrique                      | Contenu                                                                                                        | Analysée par défaut |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `medical_background_data`     | Antécédents médicaux                                                                                           | Oui                 |
-| `chirurgical_background_data` | Antécédents chirurgicaux                                                                                       | Oui                 |
-| `lifestyle_data`              | Mode de vie                                                                                                    | Oui                 |
-| `allergies_data`              | Allergies                                                                                                      | Oui                 |
-| `prevention_data`             | Prévention (vaccins, dépistages)                                                                               | Oui                 |
-| `family_background_data`      | Antécédents familiaux                                                                                          | Non                 |
-| `gynecologic_background_data` | Antécédents gynécologiques                                                                                     | Non                 |
-| `gynecologic_monitoring_data` | Suivi gynécologique                                                                                            | Non                 |
-| `pregnancies_data`            | Grossesses                                                                                                     | Non                 |
-| `birth_data`                  | Naissance                                                                                                      | Non                 |
-| `smoking_pack_years`          | Paquets-années (voir [`PaquetAnnees`](https://ipsosante.github.io/requipso/main/blocs/paquet-annees/index.md)) | Non                 |
+| Rubrique                      | Contenu                                                                                                          | Analysée par défaut |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `medical_background_data`     | Antécédents médicaux                                                                                             | Oui                 |
+| `chirurgical_background_data` | Antécédents chirurgicaux                                                                                         | Oui                 |
+| `lifestyle_data`              | Mode de vie                                                                                                      | Oui                 |
+| `allergies_data`              | Allergies                                                                                                        | Oui                 |
+| `prevention_data`             | Prévention (vaccins, dépistages)                                                                                 | Oui                 |
+| `family_background_data`      | Antécédents familiaux                                                                                            | Non                 |
+| `gynecologic_background_data` | Antécédents gynécologiques                                                                                       | Non                 |
+| `gynecologic_monitoring_data` | Suivi gynécologique                                                                                              | Non                 |
+| `pregnancies_data`            | Grossesses                                                                                                       | Non                 |
+| `birth_data`                  | Naissance                                                                                                        | Non                 |
+| `smoking_pack_years`          | Paquets-années (voir [`PaquetAnnees`](https://ipsosante.github.io/requipso/latest/blocs/paquet-annees/index.md)) | Non                 |
 
 ## Paramètres
 
@@ -2396,25 +2396,25 @@ Le déroulé d'un clic sur **« (re)lancer la pipeline »** :
 
 ## Carte des modules
 
-| Module                                                                                | Rôle                                                                                                                                                                                                                                      |
-| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `requipso/cli.py`                                                                     | Point d'entrée `requipso` : lance `marimo run` sur l'application.                                                                                                                                                                         |
-| `requipso/notebooks/marimo/run.py`                                                    | L'application marimo (interface utilisateur).                                                                                                                                                                                             |
-| `requipso/data.py`                                                                    | `Data` : charge toutes les tables, stocke les résultats des blocs.                                                                                                                                                                        |
-| `requipso/io.py`                                                                      | `LocalIO` / `S3IO` : lecture et écriture des tables parquet.                                                                                                                                                                              |
-| `requipso/google.py`                                                                  | `GoogleConnector` : authentification avec le compte Google de l'utilisateur, Drive, Sheets.                                                                                                                                               |
-| `requipso/pipeline_loader.py`                                                         | `PipelineBuilder` : traduit les onglets du Sheet en objets Python.                                                                                                                                                                        |
-| `requipso/pipeline.py`                                                                | `Pipeline` (graphe d'étapes) et `dag_to_consort_flowchart`.                                                                                                                                                                               |
-| `requipso/descriptive_pipeline.py`                                                    | `DescriptivePipeline` : tableau descriptif et upload.                                                                                                                                                                                     |
-| `requipso/stats.py`                                                                   | Statistiques booléennes, catégorielles et quantitatives.                                                                                                                                                                                  |
-| `requipso/pipes/base.py`                                                              | Hiérarchie des blocs : `BaseBlock`, `TableBlock`, `CombinedBlock`.                                                                                                                                                                        |
-| `requipso/pipes/params.py`                                                            | Modèles Pydantic des paramètres (`BlockParams` et dérivés).                                                                                                                                                                               |
-| `requipso/pipes/processors.py`                                                        | `RegexProcessor` (edsnlp) et `RegexParams`.                                                                                                                                                                                               |
-| `requipso/pipes/{patient,atcd,biometry,form,consultations,insurance,prescription}.py` | Les blocs concrets.                                                                                                                                                                                                                       |
-| `requipso/polars.py`                                                                  | Namespace Polars `df.ipso` (post-traitements utilitaires).                                                                                                                                                                                |
-| `requipso/completer.py`                                                               | Complétion IPython des noms de colonnes dans `pl.col("…")`.                                                                                                                                                                               |
-| `requipso/signature_exporter.py`                                                      | Exporte la signature des blocs vers les onglets `🔒 Blocks` / `🔒 Definitions` ([détail](https://ipsosante.github.io/requipso/main/technique/export-signatures/index.md)). `scripts/signature_exporter.py` le lance en ligne de commande. |
-| `requipso/docs/`                                                                      | Cette documentation (`mkdocs.yml`, pages, `macros.py` qui génère les tableaux de paramètres).                                                                                                                                             |
+| Module                                                                                | Rôle                                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `requipso/cli.py`                                                                     | Point d'entrée `requipso` : lance `marimo run` sur l'application.                                                                                                                                                                           |
+| `requipso/notebooks/marimo/run.py`                                                    | L'application marimo (interface utilisateur).                                                                                                                                                                                               |
+| `requipso/data.py`                                                                    | `Data` : charge toutes les tables, stocke les résultats des blocs.                                                                                                                                                                          |
+| `requipso/io.py`                                                                      | `LocalIO` / `S3IO` : lecture et écriture des tables parquet.                                                                                                                                                                                |
+| `requipso/google.py`                                                                  | `GoogleConnector` : authentification avec le compte Google de l'utilisateur, Drive, Sheets.                                                                                                                                                 |
+| `requipso/pipeline_loader.py`                                                         | `PipelineBuilder` : traduit les onglets du Sheet en objets Python.                                                                                                                                                                          |
+| `requipso/pipeline.py`                                                                | `Pipeline` (graphe d'étapes) et `dag_to_consort_flowchart`.                                                                                                                                                                                 |
+| `requipso/descriptive_pipeline.py`                                                    | `DescriptivePipeline` : tableau descriptif et upload.                                                                                                                                                                                       |
+| `requipso/stats.py`                                                                   | Statistiques booléennes, catégorielles et quantitatives.                                                                                                                                                                                    |
+| `requipso/pipes/base.py`                                                              | Hiérarchie des blocs : `BaseBlock`, `TableBlock`, `CombinedBlock`.                                                                                                                                                                          |
+| `requipso/pipes/params.py`                                                            | Modèles Pydantic des paramètres (`BlockParams` et dérivés).                                                                                                                                                                                 |
+| `requipso/pipes/processors.py`                                                        | `RegexProcessor` (edsnlp) et `RegexParams`.                                                                                                                                                                                                 |
+| `requipso/pipes/{patient,atcd,biometry,form,consultations,insurance,prescription}.py` | Les blocs concrets.                                                                                                                                                                                                                         |
+| `requipso/polars.py`                                                                  | Namespace Polars `df.ipso` (post-traitements utilitaires).                                                                                                                                                                                  |
+| `requipso/completer.py`                                                               | Complétion IPython des noms de colonnes dans `pl.col("…")`.                                                                                                                                                                                 |
+| `requipso/signature_exporter.py`                                                      | Exporte la signature des blocs vers les onglets `🔒 Blocks` / `🔒 Definitions` ([détail](https://ipsosante.github.io/requipso/latest/technique/export-signatures/index.md)). `scripts/signature_exporter.py` le lance en ligne de commande. |
+| `requipso/docs/`                                                                      | Cette documentation (`mkdocs.yml`, pages, `macros.py` qui génère les tableaux de paramètres).                                                                                                                                               |
 
 ## Principes de conception
 
@@ -2515,7 +2515,7 @@ Secret
 
 Inférence de types par pandas
 
-Le passage par CSV a une conséquence visible côté utilisateur : si une colonne ne contient que des nombres, pandas la lit en `int`/`float`, et les paramètres de type liste (`MultiStringParam`) échouent (`Input should be a valid list`). Voir le [guide utilisateur](https://ipsosante.github.io/requipso/main/guide/parametres/#value-la-valeur-principale).
+Le passage par CSV a une conséquence visible côté utilisateur : si une colonne ne contient que des nombres, pandas la lit en `int`/`float`, et les paramètres de type liste (`MultiStringParam`) échouent (`Input should be a valid list`). Voir le [guide utilisateur](https://ipsosante.github.io/requipso/latest/guide/parametres/#value-la-valeur-principale).
 
 # Les blocs : fonctionnement interne
 
@@ -2577,7 +2577,7 @@ classDiagram
 - **`TableBlock[ParamsT]`** est la base des blocs concrets, qui lisent des tables brutes. Il est générique sur sa classe de paramètres : `class Age(TableBlock[AgeParams])`. C'est ce paramètre générique que lisent `PipelineBuilder` et `signature_exporter` pour savoir quels paramètres instancier.
 - **`CombinedBlock`** compose plusieurs blocs booléens avec `AND` / `OR`. Il peut contenir d'autres `CombinedBlock` ou `Score`.
 - **`Score`** exécute plusieurs blocs booléens sur les mêmes `patient_ids`, compte combien sont vrais par patient (`0..len(blocks)`), puis applique optionnellement `post_func` (ex. `x >= 3`).
-- **`Negation`** est le complément d'une autre étape par rapport à son parent, pour les branches « sinon » (voir [Le pipeline](https://ipsosante.github.io/requipso/main/technique/pipeline/#branche-sinon-negation)).
+- **`Negation`** est le complément d'une autre étape par rapport à son parent, pour les branches « sinon » (voir [Le pipeline](https://ipsosante.github.io/requipso/latest/technique/pipeline/#branche-sinon-negation)).
 
 ## `BlockConfig`
 
@@ -2674,7 +2674,7 @@ CombinedBlock(
 - `store_intermediate_results=True` (défaut) conserve les colonnes des sous-blocs dans `all_results[name]["post"]`.
 - **Dates** : pour chaque sous-bloc daté dont `expose_date_for_future_references` est vrai, ses dates (restreintes aux patients pour lesquels il est vrai) sont concaténées dans `all_results[name]["dates"]`, et `has_date` du groupe devient vrai.
 
-Dans l'onglet du Sheet, les sous-blocs s'appellent `<nom>_0`, `<nom>_1`, … (voir [Chargement du Sheet](https://ipsosante.github.io/requipso/main/technique/chargement-sheet/index.md)).
+Dans l'onglet du Sheet, les sous-blocs s'appellent `<nom>_0`, `<nom>_1`, … (voir [Chargement du Sheet](https://ipsosante.github.io/requipso/latest/technique/chargement-sheet/index.md)).
 
 ## Types de valeurs et nulls
 
@@ -2883,7 +2883,7 @@ Pour chaque ligne :
 1. `params_cls = extract_params_type(block_cls)` lit l'argument générique de `TableBlock[...]` dans `__orig_bases__`. S'il n'y en a pas, le bloc est instancié sans paramètres.
 1. Les colonnes de `COMMON_PARAM_COLUMNS` non vides sont copiées dans un dictionnaire. `reference_date_block` est résolu en **objet bloc** parmi les blocs déjà construits (d'où l'exigence qu'il soit défini plus haut).
 1. `supplementary_params` est parsé par `parse_supplementary_params` (JSON, normalisation des guillemets et des clés non quotées, puis `ast.literal_eval` ; `{}` en cas d'échec, avec un avertissement dans les logs) et fusionné dans le dictionnaire.
-1. `params_cls(**params_dict)` valide le tout (voir [Paramètres](https://ipsosante.github.io/requipso/main/technique/parametres-internes/index.md)), puis `block_cls(name=name, params=params)`.
+1. `params_cls(**params_dict)` valide le tout (voir [Paramètres](https://ipsosante.github.io/requipso/latest/technique/parametres-internes/index.md)), puis `block_cls(name=name, params=params)`.
 
 `build_block_for_group` renvoie le bloc seul pour un groupe d'une ligne, ou un `CombinedBlock` dont les sous-blocs s'appellent `<nom>_<i>`.
 
@@ -2966,7 +2966,7 @@ pipeline.add_step(CIM10(name="diabete", ...), parent_step="adultes")
 pipeline.add_step(Negation(target=diabete_block, name="non_diabete"), parent_step="adultes")
 ```
 
-- Il doit être ajouté avec le **même parent** que `target`. Il reçoit donc les mêmes `patient_ids` et `n(target) + n(negation) = n(parent)`. Le loader s'en charge (voir [Chargement du Sheet](https://ipsosante.github.io/requipso/main/technique/chargement-sheet/#branche-sinon-negation)).
+- Il doit être ajouté avec le **même parent** que `target`. Il reçoit donc les mêmes `patient_ids` et `n(target) + n(negation) = n(parent)`. Le loader s'en charge (voir [Chargement du Sheet](https://ipsosante.github.io/requipso/latest/technique/chargement-sheet/#branche-sinon-negation)).
 - L'univers est `patient_ids`, pas le `post` de `target` : le `post` d'un `CombinedBlock` contient tous les patients de la base (à `False` hors entrée).
 - `target` doit être exécuté avant. `dfs_preorder_nodes` visite les enfants dans l'ordre d'ajout des arêtes, et `target` est toujours ajouté avant ; sinon `execute` lève une erreur.
 - `has_date` reste `False`.
@@ -3143,7 +3143,7 @@ Les blocs sont rangés par domaine dans `requipso/pipes/` (`patient.py`, `atcd.p
 
 ## 2. Écrire la classe de paramètres
 
-Partez de la classe de base la plus proche (voir [Paramètres](https://ipsosante.github.io/requipso/main/technique/parametres-internes/index.md)) et surchargez les défauts adaptés au cas « au moins un événement » de l'onglet `Inclusion` :
+Partez de la classe de base la plus proche (voir [Paramètres](https://ipsosante.github.io/requipso/latest/technique/parametres-internes/index.md)) et surchargez les défauts adaptés au cas « au moins un événement » de l'onglet `Inclusion` :
 
 ```
 from pydantic import Field
@@ -3216,7 +3216,7 @@ Le contrat de `transform` :
 | Ne pas agréger, ne pas filtrer sur les dates, ne pas rajouter les patients manquants. | C'est le rôle de `execute`, piloté par `agg_func`, `date_sql` et la jointure finale.      |
 | Utiliser `self.reference_date` si le calcul dépend de la date de référence.           | Il est résolu avant l'appel (voir `Age`).                                                 |
 
-Si le bloc a besoin d'un traitement NLP, composez un [`RegexProcessor`](https://ipsosante.github.io/requipso/main/technique/nlp/index.md) dans `__init__`.
+Si le bloc a besoin d'un traitement NLP, composez un [`RegexProcessor`](https://ipsosante.github.io/requipso/latest/technique/nlp/index.md) dans `__init__`.
 
 ## 4. Vérifier que le bloc est découvert
 
@@ -3250,7 +3250,7 @@ uv run python scripts/signature_exporter.py            # écrit dans le Sheet de
 uv run python scripts/signature_exporter.py --json     # affiche aussi les signatures en JSON
 ```
 
-Voir [Export des signatures de blocs](https://ipsosante.github.io/requipso/main/technique/export-signatures/index.md) pour le détail.
+Voir [Export des signatures de blocs](https://ipsosante.github.io/requipso/latest/technique/export-signatures/index.md) pour le détail.
 
 ## 7. Documenter le bloc
 
@@ -3279,7 +3279,7 @@ Les tableaux de paramètres et la fiche résumée sont générés : ils restent 
 `requipso/signature_exporter.py` inspecte le code pour lister **tous les blocs disponibles** avec leur description et leurs paramètres (`scripts/signature_exporter.py` le lance en ligne de commande). Il sert à deux choses :
 
 - remplir les onglets de référence `🔒 Blocks` et `🔒 Definitions` du Google Sheet template, que les utilisateurs consultent pour savoir quels blocs et paramètres utiliser ;
-- alimenter cette documentation : `requipso/docs/macros.py` s'en sert pour générer les fiches résumées et les tableaux de paramètres des pages [Blocs](https://ipsosante.github.io/requipso/main/blocs/index.md).
+- alimenter cette documentation : `requipso/docs/macros.py` s'en sert pour générer les fiches résumées et les tableaux de paramètres des pages [Blocs](https://ipsosante.github.io/requipso/latest/blocs/index.md).
 
 Il n'y a donc rien à maintenir à la main : il suffit que les `Field(description=…)` et la `BlockConfig` des blocs soient à jour.
 
@@ -3308,7 +3308,7 @@ Dans tous les cas, le script termine en affichant une ligne par bloc découvert 
 requipso.pipes.patient.Departement [patient] -> DepartementParams
 ```
 
-L'écriture dans le Sheet utilise le compte Google de l'utilisateur (même connexion que l'application, voir [Développement](https://ipsosante.github.io/requipso/main/technique/developpement/#installation)) : il faut avoir les droits d'édition sur la feuille.
+L'écriture dans le Sheet utilise le compte Google de l'utilisateur (même connexion que l'application, voir [Développement](https://ipsosante.github.io/requipso/latest/technique/developpement/#installation)) : il faut avoir les droits d'édition sur la feuille.
 
 Les onglets sont effacés puis réécrits
 
@@ -3470,7 +3470,7 @@ La documentation est dans le paquet (`requipso/docs/`, déclarée en `package-da
 | Hooks (liens absolus en CI)             | `requipso/docs/hooks.py`                                                                    |
 | Index LLM (`llms.txt`, `llms-full.txt`) | généré par `mkdocs-llmstxt` (configuré dans `mkdocs.yml`, publié à la racine du site en CI) |
 
-`macros.py` réutilise `BlockExporter` de [`requipso/signature_exporter.py`](https://ipsosante.github.io/requipso/main/technique/export-signatures/index.md) et fournit trois macros utilisables dans toute page :
+`macros.py` réutilise `BlockExporter` de [`requipso/signature_exporter.py`](https://ipsosante.github.io/requipso/latest/technique/export-signatures/index.md) et fournit trois macros utilisables dans toute page :
 
 | Macro                    | Rendu                                                                        |
 | ------------------------ | ---------------------------------------------------------------------------- |
