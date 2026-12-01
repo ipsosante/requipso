@@ -93,6 +93,7 @@ La documentation est dans le paquet (`requipso/docs/`, déclarée en `package-da
 | Pages | `requipso/docs/pages/` (`guide/`, `blocs/`, `technique/`) |
 | Images | `requipso/docs/pages/assets/` |
 | Macros (tableaux générés) | `requipso/docs/macros.py` |
+| Hooks (liens absolus en CI) | `requipso/docs/hooks.py` |
 
 `macros.py` réutilise `BlockExporter` de
 [`requipso/signature_exporter.py`](export-signatures.md) et fournit trois macros

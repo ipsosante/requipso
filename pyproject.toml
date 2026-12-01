@@ -50,7 +50,7 @@ build-backend = "setuptools.build_meta"
 include = ["requipso*"]
 
 [tool.setuptools.package-data]
-requipso = ["google_oauth_client.json", "docs/mkdocs.yml", "docs/pages/**/*"]
+requipso = ["google_oauth_client.json", "docs/mkdocs.yml", "docs/hooks.py", "docs/pages/**/*"]
 
 [tool.uv]
 default-groups = ["docs"]

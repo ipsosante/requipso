@@ -53,6 +53,9 @@ theme:
         icon: material/brightness-4
         name: Passer en mode clair
 
+hooks:
+  - hooks.py
+
 plugins:
   - search:
       lang: fr
