@@ -40,7 +40,7 @@ flowchart LR
 
 Données
 
-Pour l'instant, il est nécessaire de disposer des données *en local sur votre ordinateur*. Il est prévu de pouvoir lancer ce requêteur en local mais sur des données distantes, puis directement sur le datalab Onyxia
+Les données sont un dossier local, ou un préfixe S3 (profil AWS, région et endpoint). Il est prévu de pouvoir lancer ce requêteur directement sur le datalab Onyxia.
 
 ## Par où commencer ?
 
@@ -103,7 +103,7 @@ Requipso ne « voit » que les feuilles présentes dans ce dossier Drive (il y a
 
 Les données sont un dossier contenant un fichier `.parquet` par table de la base RED (`patient.parquet`, `consultation.parquet`, `biometry.parquet`…). La procédure actuelle de récupération (export depuis l'instance ETL, puis décompression avec le mot de passe « Clé chiffrement export RED » stocké dans 1Password) est décrite dans le `README.md` du dépôt.
 
-Après décompression, notez l'emplacement du dossier : vous le sélectionnerez dans l'application.
+Après décompression, notez l'emplacement du dossier : vous le sélectionnerez dans l'application. Un export déjà déposé sur S3 se choisit de la même façon, avec un profil AWS, une région et un endpoint.
 
 ## 4. Lancer l'application
 
@@ -311,7 +311,7 @@ flowchart TB
 
 `diabete` et `non_diabete` partagent les patients de `adultes` : leurs effectifs s'additionnent. `ages` s'enchaîne sur `non_diabete` (l'étape juste au-dessus).
 
-Dans le flowchart, les deux étapes sont remplacées par un losange portant le `text` de l'étape inversée (`Diabétiques`), avec une sortie « Yes » à gauche et « No » à droite, chacune avec son effectif. Le `text` de l'étape `Negation` n'est pas affiché.
+Dans le flowchart, les deux étapes sont remplacées par un losange portant le `text` de l'étape inversée (`Diabétiques`), avec une sortie « Yes » en bas à gauche et « No » en bas à droite, chacune avec son effectif. Le `text` de l'étape `Negation` n'est pas affiché.
 
 Règles du bloc `Negation` :
 
@@ -670,9 +670,14 @@ L'application Requipso s'ouvre dans le navigateur (voir [Démarrage](https://ips
 
 ## 1. Choisir le dossier de données
 
-Le sélecteur **« choisir le dossier local contenant les données »** permet de naviguer dans vos dossiers. Sélectionnez le dossier qui contient les fichiers `.parquet` (par ex. `patient.parquet`).
+**Source des données** : **Local** ou **S3**.
 
-- Le sélecteur s'ouvre directement à côté du dernier dossier utilisé.
+En **Local**, le sélecteur **« choisir le dossier local contenant les données »** permet de naviguer dans vos dossiers. Sélectionnez le dossier qui contient les fichiers `.parquet` (par ex. `patient.parquet`). Il s'ouvre à côté du dernier dossier local utilisé.
+
+En **S3**, renseignez le **profil AWS** (les profils de `~/.aws/credentials`), la **région** (par exemple `fr-par`) et l'**endpoint** (par exemple `https://s3.fr-par.scw.cloud`). Le sélecteur **« choisir le dossier S3 contenant les données »** liste alors les buckets, puis les dossiers. Le dernier dossier S3 est rouvert s'il existe encore.
+
+La source, le profil, la région, l'endpoint, le dossier et la feuille sont mémorisés pour le prochain lancement.
+
 - Le chargement des données en mémoire prend quelques secondes à quelques minutes selon la machine.
 
 ## 2. Choisir le Google Sheet
@@ -681,7 +686,7 @@ La liste **« choisir le Google Sheet »** affiche toutes les feuilles du dossie
 
 Tant que le dossier et la feuille ne sont pas choisis, l'application affiche « renseigner le dossier contenant les données et choisir le Google Sheet pour continuer ».
 
-Une fois les deux choisis, l'application rappelle le dossier et un lien vers la feuille, et affiche le bouton vert **« (re)lancer la pipeline »**.
+Une fois les deux choisis, l'application rappelle le dossier et un lien vers la feuille, affiche le curseur **« fraction de patients »** (de 0 à 1, par pas de 0,01, valeur 1 par défaut) et le bouton vert **« (re)lancer la pipeline »**. La fraction est la part des `patient_id` sur laquelle la pipeline tourne. La modifier, puis recliquer, relance le calcul sur ce sous-ensemble.
 
 ## 3. Lancer le calcul
 
@@ -2400,7 +2405,7 @@ Le déroulé d'un clic sur **« (re)lancer la pipeline »** :
 | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `requipso/cli.py`                                                                     | Point d'entrée `requipso` : lance `marimo run` sur l'application.                                                                                                                                                                           |
 | `requipso/notebooks/marimo/run.py`                                                    | L'application marimo (interface utilisateur).                                                                                                                                                                                               |
-| `requipso/data.py`                                                                    | `Data` : charge toutes les tables, stocke les résultats des blocs.                                                                                                                                                                          |
+| `requipso/data.py`                                                                    | `Data` : charge chaque table à la première utilisation, stocke les résultats des blocs.                                                                                                                                                     |
 | `requipso/io.py`                                                                      | `LocalIO` / `S3IO` : lecture et écriture des tables parquet.                                                                                                                                                                                |
 | `requipso/google.py`                                                                  | `GoogleConnector` : authentification avec le compte Google de l'utilisateur, Drive, Sheets.                                                                                                                                                 |
 | `requipso/pipeline_loader.py`                                                         | `PipelineBuilder` : traduit les onglets du Sheet en objets Python.                                                                                                                                                                          |
@@ -2463,8 +2468,8 @@ data.patient                               # pl.DataFrame de la table patient
 data.get_table("consultation")
 ```
 
-- À la construction, **toutes** les tables du dossier sont chargées en mémoire (`load_data`). `Data(path, empty=True)` charge seulement les schémas (0 ligne), utile pour des tests.
-- `Data(path, patient_ids=serie)` restreint dès le chargement toutes les tables à un sous-ensemble de patients (pratique pour développer sur un échantillon).
+- À la construction, **aucune** table n'est lue, sauf la table `patient` quand `patient_ids` est une fraction. Chaque autre table est chargée en mémoire à son premier accès (`data.patient`, `data["consultation"]` ou `get_table`), puis conservée dans `data.data`. `Data(path, empty=True)` ne lit que le schéma (0 ligne) de la table demandée, utile pour des tests.
+- `Data(path, patient_ids=serie)` restreint, au moment où chaque table est lue, les lignes dont `patient_id` est dans la série. Un nombre entre 0 et 1 tire cette fraction des `patient_id` (graine fixe) et lit pour cela la table `patient` dès la construction. Les tables sans colonne `patient_id` sont gardées entières.
 - Les tables sont accessibles par attribut (`data.patient`), par index (`data["patient"]`) ou par `get_table`.
 
 ### Les résultats : `all_results`
@@ -2487,10 +2492,10 @@ data.all_results["adultes"]["dates"]   # une ligne par événement : patient_id,
 
 `Data` délègue la lecture à un `BaseIO`, choisi selon le chemin :
 
-| Classe    | Chemin               | Remarques                                                                                    |
-| --------- | -------------------- | -------------------------------------------------------------------------------------------- |
-| `LocalIO` | Dossier local        | Liste `*.parquet` du dossier.                                                                |
-| `S3IO`    | `s3://bucket/prefix` | Utilise `boto3` ; exige `AWS_ACCESS_KEY_ID` et `AWS_SECRET_ACCESS_KEY` dans l'environnement. |
+| Classe    | Chemin               | Remarques                                                                                                 |
+| --------- | -------------------- | --------------------------------------------------------------------------------------------------------- |
+| `LocalIO` | Dossier local        | Liste `*.parquet` du dossier.                                                                             |
+| `S3IO`    | `s3://bucket/prefix` | Utilise `boto3` ; exige `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` et `AWS_ENDPOINT_URL`. |
 
 Les deux implémentent `list_tables`, `read_table(name, n_rows)` et `write_table(name, df)`.
 
@@ -3001,7 +3006,9 @@ Mise en page de type CONSORT :
 - un nœud virtuel `_source` (« Patients (n=…) ») au-dessus de la racine ;
 - pour une étape avec `excluded_text`, un point invisible `_mid_<id>` est inséré sur l'arête entrante, et une boîte pointillée `_exc_<id>` (« Excluded … (n=parent − enfant) ») est placée au même rang ;
 - plusieurs enfants d'un même parent sont placés côte à côte (`rank=same`) ;
-- une paire `target` / `Negation` de même parent est remplacée par un losange `_dec_<id>` portant le `text` de `target`, avec deux sorties au même rang : « Yes (n=…) » à gauche (le nœud `target`) et « No (n=…) » à droite (le nœud `Negation`). Les enfants de chaque branche partent de ces sorties. Le `text` de l'étape `Negation` n'est pas affiché. `add_step` repère la paire via l'attribut de nœud `negation_of` (la cible d'une `Negation`, sinon `None`).
+- une paire `target` / `Negation` de même parent est remplacée par un losange `_dec_<id>` portant le `text` de `target`, avec deux sorties au rang suivant : « Yes (n=…) » en bas à gauche (le nœud `target`, `ordering="out"` sur le losange) et « No (n=…) » en bas à droite (le nœud `Negation`). Les enfants de chaque branche partent de ces sorties. Le `text` de l'étape `Negation` n'est pas affiché. `add_step` repère la paire via l'attribut de nœud `negation_of` (la cible d'une `Negation`, sinon `None`).
+- pas d'arête plate (`rank=same`) entre le losange et ses sorties : le graphe reste un arbre en couches, que dot dessine sans croisement ;
+- `splines=ortho` ignore les ports. Pour qu'une flèche entre par la pointe haute d'un losange, la source et le losange reçoivent le même attribut `group` (alignement vertical). Quand le parent a plusieurs enfants, la flèche passe par un point invisible `_mid_<id>` aligné sur le losange. Chaque chaîne parent → enfant unique est alignée de la même façon.
 
 La fonction est indépendante de Requipso : elle accepte n'importe quel `nx.DiGraph` acyclique dont les nœuds ont des attributs `text`, `n`, `excluded_text` et, en option, `negation_of`.
 
@@ -3422,7 +3429,7 @@ uv run requipso --port 2718      # les arguments sont transmis à marimo
 
 `requipso` sert aussi cette documentation sur <http://127.0.0.1:8001> (`mkdocs serve` en arrière-plan, arrêté avec l'application) et l'ouvre dans un nouvel onglet après quelques secondes. Si MkDocs n'est pas installé, l'application démarre seule avec un message.
 
-L'application mémorise le dernier dossier de données et la dernière feuille dans `requipso/notebooks/marimo/.requipso_last.json` (ignoré par git).
+L'application mémorise la source (local ou S3), le profil, la région, l'endpoint, le dernier dossier de données et la dernière feuille dans `requipso/notebooks/marimo/.requipso_last.json` (ignoré par git).
 
 ## Notebooks
 

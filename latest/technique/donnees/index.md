@@ -37,8 +37,8 @@ data.patient                               # pl.DataFrame de la table patient
 data.get_table("consultation")
 ```
 
-- À la construction, **toutes** les tables du dossier sont chargées en mémoire (`load_data`). `Data(path, empty=True)` charge seulement les schémas (0 ligne), utile pour des tests.
-- `Data(path, patient_ids=serie)` restreint dès le chargement toutes les tables à un sous-ensemble de patients (pratique pour développer sur un échantillon).
+- À la construction, **aucune** table n'est lue, sauf la table `patient` quand `patient_ids` est une fraction. Chaque autre table est chargée en mémoire à son premier accès (`data.patient`, `data["consultation"]` ou `get_table`), puis conservée dans `data.data`. `Data(path, empty=True)` ne lit que le schéma (0 ligne) de la table demandée, utile pour des tests.
+- `Data(path, patient_ids=serie)` restreint, au moment où chaque table est lue, les lignes dont `patient_id` est dans la série. Un nombre entre 0 et 1 tire cette fraction des `patient_id` (graine fixe) et lit pour cela la table `patient` dès la construction. Les tables sans colonne `patient_id` sont gardées entières.
 - Les tables sont accessibles par attribut (`data.patient`), par index (`data["patient"]`) ou par `get_table`.
 
 ### Les résultats : `all_results`
@@ -61,10 +61,10 @@ data.all_results["adultes"]["dates"]   # une ligne par événement : patient_id,
 
 `Data` délègue la lecture à un `BaseIO`, choisi selon le chemin :
 
-| Classe    | Chemin               | Remarques                                                                                    |
-| --------- | -------------------- | -------------------------------------------------------------------------------------------- |
-| `LocalIO` | Dossier local        | Liste `*.parquet` du dossier.                                                                |
-| `S3IO`    | `s3://bucket/prefix` | Utilise `boto3` ; exige `AWS_ACCESS_KEY_ID` et `AWS_SECRET_ACCESS_KEY` dans l'environnement. |
+| Classe    | Chemin               | Remarques                                                                                                 |
+| --------- | -------------------- | --------------------------------------------------------------------------------------------------------- |
+| `LocalIO` | Dossier local        | Liste `*.parquet` du dossier.                                                                             |
+| `S3IO`    | `s3://bucket/prefix` | Utilise `boto3` ; exige `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` et `AWS_ENDPOINT_URL`. |
 
 Les deux implémentent `list_tables`, `read_table(name, n_rows)` et `write_table(name, df)`.
 

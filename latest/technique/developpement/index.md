@@ -32,7 +32,7 @@ uv run requipso --port 2718      # les arguments sont transmis à marimo
 
 `requipso` sert aussi cette documentation sur <http://127.0.0.1:8001> (`mkdocs serve` en arrière-plan, arrêté avec l'application) et l'ouvre dans un nouvel onglet après quelques secondes. Si MkDocs n'est pas installé, l'application démarre seule avec un message.
 
-L'application mémorise le dernier dossier de données et la dernière feuille dans `requipso/notebooks/marimo/.requipso_last.json` (ignoré par git).
+L'application mémorise la source (local ou S3), le profil, la région, l'endpoint, le dernier dossier de données et la dernière feuille dans `requipso/notebooks/marimo/.requipso_last.json` (ignoré par git).
 
 ## Notebooks
 
