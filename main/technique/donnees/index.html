@@ -2606,10 +2606,14 @@ possibles des énumérations et des statistiques de remplissage, est disponible 
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="https://ipsosante.github.io/requipso/main/technique/donnees/#__codelineno-0-5"></a><span class="n">data</span><span class="o">.</span><span class="n">get_table</span><span class="p">(</span><span class="s2">&quot;consultation&quot;</span><span class="p">)</span>
 </code></pre></div>
 <ul>
-<li>À la construction, <strong>toutes</strong> les tables du dossier sont chargées en mémoire
-  (<code>load_data</code>). <code>Data(path, empty=True)</code> charge seulement les schémas (0 ligne), utile pour des tests.</li>
-<li><code>Data(path, patient_ids=serie)</code> restreint dès le chargement toutes les tables à un sous-ensemble de
-  patients (pratique pour développer sur un échantillon).</li>
+<li>À la construction, <strong>aucune</strong> table n'est lue, sauf la table <code>patient</code> quand <code>patient_ids</code> est
+  une fraction. Chaque autre table est chargée en mémoire à son premier accès (<code>data.patient</code>,
+  <code>data["consultation"]</code> ou <code>get_table</code>), puis conservée dans <code>data.data</code>. <code>Data(path, empty=True)</code>
+  ne lit que le schéma (0 ligne) de la table demandée, utile pour des tests.</li>
+<li><code>Data(path, patient_ids=serie)</code> restreint, au moment où chaque table est lue, les lignes dont
+  <code>patient_id</code> est dans la série. Un nombre entre 0 et 1 tire cette fraction des <code>patient_id</code>
+  (graine fixe) et lit pour cela la table <code>patient</code> dès la construction. Les tables sans colonne
+  <code>patient_id</code> sont gardées entières.</li>
 <li>Les tables sont accessibles par attribut (<code>data.patient</code>), par index (<code>data["patient"]</code>) ou par
   <code>get_table</code>.</li>
 </ul>
@@ -2659,7 +2663,7 @@ possibles des énumérations et des statistiques de remplissage, est disponible 
 <tr>
 <td><code>S3IO</code></td>
 <td><code>s3://bucket/prefix</code></td>
-<td>Utilise <code>boto3</code> ; exige <code>AWS_ACCESS_KEY_ID</code> et <code>AWS_SECRET_ACCESS_KEY</code> dans l'environnement.</td>
+<td>Utilise <code>boto3</code> ; exige <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code>, <code>AWS_REGION</code> et <code>AWS_ENDPOINT_URL</code>.</td>
 </tr>
 </tbody>
 </table>

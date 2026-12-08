@@ -28,7 +28,7 @@ Requipso ne « voit » que les feuilles présentes dans ce dossier Drive (il y a
 
 Les données sont un dossier contenant un fichier `.parquet` par table de la base RED (`patient.parquet`, `consultation.parquet`, `biometry.parquet`…). La procédure actuelle de récupération (export depuis l'instance ETL, puis décompression avec le mot de passe « Clé chiffrement export RED » stocké dans 1Password) est décrite dans le `README.md` du dépôt.
 
-Après décompression, notez l'emplacement du dossier : vous le sélectionnerez dans l'application.
+Après décompression, notez l'emplacement du dossier : vous le sélectionnerez dans l'application. Un export déjà déposé sur S3 se choisit de la même façon, avec un profil AWS, une région et un endpoint.
 
 ## 4. Lancer l'application
 

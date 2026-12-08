@@ -2535,10 +2535,17 @@
 <p>L'application Requipso s'ouvre dans le navigateur (voir <a href="https://ipsosante.github.io/requipso/main/guide/demarrage/#4-lancer-lapplication">Démarrage</a>).
 Elle se lit de haut en bas : chaque section n'apparaît que lorsque la précédente est complète.</p>
 <h2 id="1-choisir-le-dossier-de-donnees">1. Choisir le dossier de données<a class="headerlink" href="https://ipsosante.github.io/requipso/main/guide/application/#1-choisir-le-dossier-de-donnees" title="Permanent link">&para;</a></h2>
-<p>Le sélecteur <strong>« choisir le dossier local contenant les données »</strong> permet de naviguer dans vos
-dossiers. Sélectionnez le dossier qui contient les fichiers <code>.parquet</code> (par ex. <code>patient.parquet</code>).</p>
+<p><strong>Source des données</strong> : <strong>Local</strong> ou <strong>S3</strong>.</p>
+<p>En <strong>Local</strong>, le sélecteur <strong>« choisir le dossier local contenant les données »</strong> permet de naviguer
+dans vos dossiers. Sélectionnez le dossier qui contient les fichiers <code>.parquet</code> (par ex.
+<code>patient.parquet</code>). Il s'ouvre à côté du dernier dossier local utilisé.</p>
+<p>En <strong>S3</strong>, renseignez le <strong>profil AWS</strong> (les profils de <code>~/.aws/credentials</code>), la <strong>région</strong>
+(par exemple <code>fr-par</code>) et l'<strong>endpoint</strong> (par exemple <code>https://s3.fr-par.scw.cloud</code>). Le sélecteur
+<strong>« choisir le dossier S3 contenant les données »</strong> liste alors les buckets, puis les dossiers.
+Le dernier dossier S3 est rouvert s'il existe encore.</p>
+<p>La source, le profil, la région, l'endpoint, le dossier et la feuille sont mémorisés pour le
+prochain lancement.</p>
 <ul>
-<li>Le sélecteur s'ouvre directement à côté du dernier dossier utilisé.</li>
 <li>Le chargement des données en mémoire prend quelques secondes à quelques minutes selon la machine.</li>
 </ul>
 <h2 id="2-choisir-le-google-sheet">2. Choisir le Google Sheet<a class="headerlink" href="https://ipsosante.github.io/requipso/main/guide/application/#2-choisir-le-google-sheet" title="Permanent link">&para;</a></h2>
@@ -2546,8 +2553,10 @@ dossiers. Sélectionnez le dossier qui contient les fichiers <code>.parquet</cod
 dernière feuille utilisée est présélectionnée.</p>
 <p>Tant que le dossier et la feuille ne sont pas choisis, l'application affiche
 « renseigner le dossier contenant les données et choisir le Google Sheet pour continuer ».</p>
-<p>Une fois les deux choisis, l'application rappelle le dossier et un lien vers la feuille, et affiche
-le bouton vert <strong>« (re)lancer la pipeline »</strong>.</p>
+<p>Une fois les deux choisis, l'application rappelle le dossier et un lien vers la feuille, affiche
+le curseur <strong>« fraction de patients »</strong> (de 0 à 1, par pas de 0,01, valeur 1 par défaut) et le
+bouton vert <strong>« (re)lancer la pipeline »</strong>. La fraction est la part des <code>patient_id</code> sur laquelle
+la pipeline tourne. La modifier, puis recliquer, relance le calcul sur ce sous-ensemble.</p>
 <h2 id="3-lancer-le-calcul">3. Lancer le calcul<a class="headerlink" href="https://ipsosante.github.io/requipso/main/guide/application/#3-lancer-le-calcul" title="Permanent link">&para;</a></h2>
 <p>Cliquez sur <strong>« (re)lancer la pipeline »</strong>. Requipso relit <strong>à chaque clic</strong> le contenu de la feuille :
 vous pouvez donc modifier la feuille, puis recliquer, sans relancer l'application.</p>

@@ -2546,7 +2546,9 @@ l'application.</p>
 (<code>patient.parquet</code>, <code>consultation.parquet</code>, <code>biometry.parquet</code>…). La procédure actuelle de
 récupération (export depuis l'instance ETL, puis décompression avec le mot de passe
 « Clé chiffrement export RED » stocké dans 1Password) est décrite dans le <code>README.md</code> du dépôt.</p>
-<p>Après décompression, notez l'emplacement du dossier : vous le sélectionnerez dans l'application.</p>
+<p>Après décompression, notez l'emplacement du dossier : vous le sélectionnerez dans l'application.
+Un export déjà déposé sur S3 se choisit de la même façon, avec un profil AWS, une région et un
+endpoint.</p>
 <h2 id="4-lancer-lapplication">4. Lancer l'application<a class="headerlink" href="https://ipsosante.github.io/requipso/main/guide/demarrage/#4-lancer-lapplication" title="Permanent link">&para;</a></h2>
 <p>L'application Requipso s'ouvre dans votre navigateur. Selon votre installation :</p>
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Sur votre poste</label><label for="__tabbed_1_2">Sur un environnement hébergé (Docker / Onyxia)</label></div>

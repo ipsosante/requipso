@@ -4,9 +4,14 @@ L'application Requipso s'ouvre dans le navigateur (voir [Démarrage](https://ips
 
 ## 1. Choisir le dossier de données
 
-Le sélecteur **« choisir le dossier local contenant les données »** permet de naviguer dans vos dossiers. Sélectionnez le dossier qui contient les fichiers `.parquet` (par ex. `patient.parquet`).
+**Source des données** : **Local** ou **S3**.
 
-- Le sélecteur s'ouvre directement à côté du dernier dossier utilisé.
+En **Local**, le sélecteur **« choisir le dossier local contenant les données »** permet de naviguer dans vos dossiers. Sélectionnez le dossier qui contient les fichiers `.parquet` (par ex. `patient.parquet`). Il s'ouvre à côté du dernier dossier local utilisé.
+
+En **S3**, renseignez le **profil AWS** (les profils de `~/.aws/credentials`), la **région** (par exemple `fr-par`) et l'**endpoint** (par exemple `https://s3.fr-par.scw.cloud`). Le sélecteur **« choisir le dossier S3 contenant les données »** liste alors les buckets, puis les dossiers. Le dernier dossier S3 est rouvert s'il existe encore.
+
+La source, le profil, la région, l'endpoint, le dossier et la feuille sont mémorisés pour le prochain lancement.
+
 - Le chargement des données en mémoire prend quelques secondes à quelques minutes selon la machine.
 
 ## 2. Choisir le Google Sheet
@@ -15,7 +20,7 @@ La liste **« choisir le Google Sheet »** affiche toutes les feuilles du dossie
 
 Tant que le dossier et la feuille ne sont pas choisis, l'application affiche « renseigner le dossier contenant les données et choisir le Google Sheet pour continuer ».
 
-Une fois les deux choisis, l'application rappelle le dossier et un lien vers la feuille, et affiche le bouton vert **« (re)lancer la pipeline »**.
+Une fois les deux choisis, l'application rappelle le dossier et un lien vers la feuille, affiche le curseur **« fraction de patients »** (de 0 à 1, par pas de 0,01, valeur 1 par défaut) et le bouton vert **« (re)lancer la pipeline »**. La fraction est la part des `patient_id` sur laquelle la pipeline tourne. La modifier, puis recliquer, relance le calcul sur ce sous-ensemble.
 
 ## 3. Lancer le calcul
 
