@@ -110,8 +110,8 @@ flowchart TB
 `ages` s'enchaîne sur `non_diabete` (l'étape juste au-dessus).
 
 Dans le flowchart, les deux étapes sont remplacées par un losange portant le `text` de l'étape
-inversée (`Diabétiques`), avec une sortie « Yes » à gauche et « No » à droite, chacune avec son
-effectif. Le `text` de l'étape `Negation` n'est pas affiché.
+inversée (`Diabétiques`), avec une sortie « Yes » en bas à gauche et « No » en bas à droite,
+chacune avec son effectif. Le `text` de l'étape `Negation` n'est pas affiché.
 
 Règles du bloc `Negation` :
 

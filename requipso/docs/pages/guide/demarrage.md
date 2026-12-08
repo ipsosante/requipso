@@ -35,6 +35,8 @@ récupération (export depuis l'instance ETL, puis décompression avec le mot de
 « Clé chiffrement export RED » stocké dans 1Password) est décrite dans le `README.md` du dépôt.
 
 Après décompression, notez l'emplacement du dossier : vous le sélectionnerez dans l'application.
+Un export déjà déposé sur S3 se choisit de la même façon, avec un profil AWS, une région et un
+endpoint.
 
 ## 4. Lancer l'application
 

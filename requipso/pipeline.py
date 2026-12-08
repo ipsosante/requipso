@@ -200,7 +200,7 @@ def dag_to_consort_flowchart(
       - "excluded_text": str  – optional; text for the excluded side-box
       - "negation_of": node   – optional; the sibling node this node negates.
         The pair is drawn as a diamond (the target's text) with a "Yes"
-        output on the left (the target) and a "No" output on the right
+        output below left (the target) and a "No" output below right
         (this node); their children hang below each output.
     """
     if not nx.is_directed_acyclic_graph(G):
@@ -285,17 +285,22 @@ def dag_to_consort_flowchart(
             str(G.nodes[target].get("text") or _node_id(target)),
             shape="diamond",
             style="",
+            ordering="out",
         )
         dot.node(tid, _branch_label("Yes", target))
         dot.node(nid, _branch_label("No", negation))
-        with dot.subgraph() as s:
-            s.attr(rank="same")
-            s.node(tid)
-            s.node(did)
-            s.node(nid)
-        # A flat edge goes left to right: reversing it keeps "Yes" on the left.
-        dot.edge(tid, did, dir="back")
+        dot.edge(did, tid)
         dot.edge(did, nid)
+
+    # Nodes of a same group are stacked vertically, so the edge between them is
+    # straight. splines=ortho ignores ports: this is what makes an arrow enter a
+    # diamond through its top tip.
+    groups: dict[str, str] = {}
+
+    def _align(*ids: str) -> None:
+        group = groups.setdefault(ids[0], ids[0])
+        for i in ids[1:]:
+            groups[i] = group
 
     topo = list(nx.topological_sort(G))
     excluded_drawn: set = set(negation_pairs) | paired_negations
@@ -332,10 +337,12 @@ def dag_to_consort_flowchart(
 
         if upstream_id:
             dot.edge(upstream_id, mid, arrowhead="none")
+            _align(upstream_id, mid, root_id)
         dot.edge(mid, exc)
         dot.edge(mid, root_id)
     elif upstream_id:
         dot.edge(upstream_id, root_id)
+        _align(upstream_id, root_id)
 
     # 3) Walk in topological order — exclusion boxes go on the
     #    CHILD's incoming edge (before the child), not the parent's outgoing edge.
@@ -379,8 +386,10 @@ def dag_to_consort_flowchart(
                 dot.edge(uid, mid, arrowhead="none")
                 dot.edge(mid, exc)
                 dot.edge(mid, cid)
+                _align(uid, mid, cid)
             else:
                 dot.edge(uid, cid)
+                _align(uid, cid)
 
         # --- CASE B: multiple children (split / randomisation) ---
         else:
@@ -397,7 +406,11 @@ def dag_to_consort_flowchart(
                     if child not in excluded_drawn
                     else None
                 )
-                if child_excl:
+                if child in negation_pairs:
+                    mid = f"_mid_{cid}"
+                    dot.node(mid, "", shape="point", width="0", height="0")
+                    child_mids[child] = (mid, None)
+                elif child_excl:
                     excluded_drawn.add(child)
                     mid = f"_mid_{cid}"
                     exc_id = f"_exc_{cid}"
@@ -413,17 +426,23 @@ def dag_to_consort_flowchart(
                     s.attr(rank="same")
                     for mid, exc_id in child_mids.values():
                         s.node(mid)
-                        s.node(exc_id)
+                        if exc_id:
+                            s.node(exc_id)
 
             for child in children:
                 cid = _entry_id(child)
                 if child in child_mids:
                     mid, exc_id = child_mids[child]
                     dot.edge(uid, mid, arrowhead="none")
-                    dot.edge(mid, exc_id)
+                    if exc_id:
+                        dot.edge(mid, exc_id)
                     dot.edge(mid, cid)
+                    _align(mid, cid)
                 else:
                     dot.edge(uid, cid)
+
+    for node_id, group in groups.items():
+        dot.node(node_id, group=group)
 
     if render_path:
         dot.render(render_path, cleanup=True)

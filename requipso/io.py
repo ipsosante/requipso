@@ -1,6 +1,6 @@
 import os
 from abc import ABC, abstractmethod
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Generic, TypeVar
 from urllib.parse import urlparse
 
@@ -64,7 +64,19 @@ class S3IO(BaseIO[str]):
             raise ValueError("data_path must be an s3 URI like s3://bucket/prefix")
 
         if not os.getenv("AWS_ACCESS_KEY_ID") or not os.getenv("AWS_SECRET_ACCESS_KEY"):
-            raise EnvironmentError("AWS credentials not found in environment variables")
+            raise OSError(
+                "S3 credentials not found in environment variables (set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY)"
+            )
+
+        if not os.getenv("AWS_REGION"):
+            raise OSError(
+                "S3 region not found in environment variables (set AWS_REGION)"
+            )
+
+        if not os.getenv("AWS_ENDPOINT_URL"):
+            raise OSError(
+                "S3 endpoint URL not found in environment variables (set AWS_ENDPOINT_URL)"
+            )
 
         parsed = urlparse(self.data_path)
         if parsed.scheme != "s3" or not parsed.netloc:
@@ -72,6 +84,7 @@ class S3IO(BaseIO[str]):
 
         self.bucket_name = parsed.netloc
         self.prefix = parsed.path.lstrip("/")
+        # self.prefix = parsed.path.lstrip("/")
 
     def path_from_table_name(self, table_name: str) -> str:
         if self.prefix:
@@ -82,7 +95,7 @@ class S3IO(BaseIO[str]):
     def list_tables(self) -> list[str]:
         response = self.s3.list_objects_v2(Bucket=self.bucket_name, Prefix=self.prefix)
         return [
-            obj["Key"].split(".parquet")[0]
+            obj["Key"].split(".parquet")[0].split("/")[-1]
             for obj in response.get("Contents", [])
             if obj["Key"].endswith(".parquet")
         ]

@@ -33,7 +33,7 @@ flowchart LR
    Google Sheet.
 
 !!! danger "Données"
-    Pour l'instant, il est nécessaire de disposer des données *en local sur votre ordinateur*. Il est prévu de pouvoir lancer ce requêteur en local mais sur des données distantes, puis directement sur le datalab Onyxia
+    Les données sont un dossier local, ou un préfixe S3 (profil AWS, région et endpoint). Il est prévu de pouvoir lancer ce requêteur directement sur le datalab Onyxia.
 
 ## Par où commencer ?
 

@@ -85,10 +85,17 @@ Mise en page de type CONSORT :
   et une boîte pointillée `_exc_<id>` (« Excluded … (n=parent − enfant) ») est placée au même rang ;
 - plusieurs enfants d'un même parent sont placés côte à côte (`rank=same`) ;
 - une paire `target` / `Negation` de même parent est remplacée par un losange `_dec_<id>` portant le
-  `text` de `target`, avec deux sorties au même rang : « Yes (n=…) » à gauche (le nœud `target`) et
-  « No (n=…) » à droite (le nœud `Negation`). Les enfants de chaque branche partent de ces sorties.
-  Le `text` de l'étape `Negation` n'est pas affiché. `add_step` repère la paire via l'attribut de
-  nœud `negation_of` (la cible d'une `Negation`, sinon `None`).
+  `text` de `target`, avec deux sorties au rang suivant : « Yes (n=…) » en bas à gauche (le nœud
+  `target`, `ordering="out"` sur le losange) et « No (n=…) » en bas à droite (le nœud `Negation`).
+  Les enfants de chaque branche partent de ces sorties. Le `text` de l'étape `Negation` n'est pas
+  affiché. `add_step` repère la paire via l'attribut de nœud `negation_of` (la cible d'une
+  `Negation`, sinon `None`).
+- pas d'arête plate (`rank=same`) entre le losange et ses sorties : le graphe reste un arbre en
+  couches, que dot dessine sans croisement ;
+- `splines=ortho` ignore les ports. Pour qu'une flèche entre par la pointe haute d'un losange, la
+  source et le losange reçoivent le même attribut `group` (alignement vertical). Quand le parent a
+  plusieurs enfants, la flèche passe par un point invisible `_mid_<id>` aligné sur le losange.
+  Chaque chaîne parent → enfant unique est alignée de la même façon.
 
 ![Exemple de flowchart](../assets/consort_flowchart.png){ width="420" }
 
