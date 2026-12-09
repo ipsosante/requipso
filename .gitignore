@@ -247,3 +247,6 @@ google_service_account.json*
 
 # Generated inclusion flowchart
 graph.png
+
+# Local RED schema (published on dbdocs.io, not in this repo)
+RED.dbml
