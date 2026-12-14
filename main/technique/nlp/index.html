@@ -1757,6 +1757,8 @@
       
         
       
+        
+      
     
     
     
@@ -1845,6 +1847,34 @@
     
   
     RegexConsultation : recherche dans les notes de consultation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://ipsosante.github.io/requipso/main/blocs/regex-documents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RegexDocuments : recherche dans les documents
   
 
     
@@ -2534,7 +2564,8 @@ instanciation d'un <code>RegexProcessor</code> (sans conséquence fonctionnelle 
 </ol>
 <p>Le résultat contient une ligne par entité : <code>patient_id</code>, l'identifiant du document, <code>start</code>, <code>end</code>,
 <code>label</code>, les qualificatifs et la colonne de sortie. Les blocs y joignent ensuite leurs dates
-(ex. <code>RegexConsultation</code> joint <code>consultation_start_datetime</code> / <code>consultation_end_datetime</code>).</p>
+(ex. <code>RegexConsultation</code> joint <code>consultation_start_datetime</code> / <code>consultation_end_datetime</code>,
+<code>RegexDocuments</code> joint <code>document_datetime</code>).</p>
 <h2 id="lenientpolarswriter"><code>LenientPolarsWriter</code><a class="headerlink" href="https://ipsosante.github.io/requipso/main/technique/nlp/#lenientpolarswriter" title="Permanent link">&para;</a></h2>
 <p>Sous-classe de <code>edsnlp.data.polars.PolarsWriter</code>. Le writer d'origine lève une erreur si des colonnes
 de <code>schema_overrides</code> sont absentes, ce qui arrive quand <strong>aucune entité</strong> n'est trouvée. La version

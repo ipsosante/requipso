@@ -46,6 +46,7 @@ listes de patients exportables en CSV.
 - [Formulaire : score d'un formulaire](https://ipsosante.github.io/requipso/main/blocs/formulaire/index.md): Score principal d'un formulaire patient — PHQ-9, GAD-7, EPWORTH (Formulaire).
 - [Recherche dans le texte libre](https://ipsosante.github.io/requipso/main/blocs/regex-nlp/index.md): Fonctionnement transversal de la recherche en texte libre (edsnlp et qualificatifs).
 - [RegexConsultation : recherche dans les notes de consultation](https://ipsosante.github.io/requipso/main/blocs/regex-consultation/index.md): Recherche textuelle dans les notes de consultation (RegexConsultation).
+- [RegexDocuments : recherche dans les documents](https://ipsosante.github.io/requipso/main/blocs/regex-documents/index.md): Recherche textuelle dans les documents du dossier (RegexDocuments).
 - [RegexPatientObservation : recherche dans les observations patient](https://ipsosante.github.io/requipso/main/blocs/regex-patient-observation/index.md): Recherche textuelle dans les observations patient (RegexPatientObservation).
 
 ## Fonctionnement interne

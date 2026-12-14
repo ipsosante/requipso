@@ -6,22 +6,23 @@ Les données sont un export de la base **RED** : un fichier parquet par table (`
 
 Les tables utilisées par les blocs actuels :
 
-| Table                                         | Contenu                                                          | Blocs                                                                      |
-| --------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `patient`                                     | Une ligne par patient : naissance, décès, genre, code postal.    | `Age`, `EstVivant`, `Genre`, `Departement`, `CodePostal`, `Biometry` (IMC) |
-| `consultation`                                | Consultations, motifs, statuts, textes libres.                   | `Consultations`, `RegexConsultation`                                       |
-| `medical_center`                              | Centres ipso.                                                    | `Consultations`                                                            |
-| `health_professional`                         | Professionnels de santé.                                         | `Consultations`                                                            |
-| `regular_doctor_history`                      | Périodes de médecin traitant (MT / MTR).                         | `MedecinTraitant`                                                          |
-| `biometry`                                    | Mesures biométriques.                                            | `Biometry`                                                                 |
-| `form`, `form_answer`                         | Formulaires remplis par les patients et leurs réponses (scores). | `Formulaire`                                                               |
-| `patient_ald`                                 | Affections de longue durée.                                      | `ALD`                                                                      |
-| `patient_insurance`                           | Droits d'assurance maladie.                                      | `Insurance`                                                                |
-| `drug_prescription`, `drug_posology`          | Prescriptions et posologies.                                     | `PrescriptionATC`                                                          |
-| `patient_observation`                         | Rubriques texte du dossier (antécédents, mode de vie…).          | `RegexPatientObservation`, `CIM10`, `CISP2`, `PaquetAnnees`                |
-| `patient_condition`, `patient_condition_date` | Pathologies reconnues dans les antécédents et leurs dates.       | `CIM10`, `CISP2`                                                           |
-| `concept`, `concept_relationship`             | Terminologies (CIM10, CISP2, ipso) et correspondances.           | `CIM10`, `CISP2`                                                           |
-| `smoking`                                     | Tabagisme structuré.                                             | `PaquetAnnees`                                                             |
+| Table                                         | Contenu                                                                       | Blocs                                                                      |
+| --------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `patient`                                     | Une ligne par patient : naissance, décès, genre, code postal.                 | `Age`, `EstVivant`, `Genre`, `Departement`, `CodePostal`, `Biometry` (IMC) |
+| `consultation`                                | Consultations, motifs, statuts, textes libres.                                | `Consultations`, `RegexConsultation`                                       |
+| `document`                                    | Documents du dossier (courriers, comptes rendus, ordonnances…) et leur texte. | `RegexDocuments`                                                           |
+| `medical_center`                              | Centres ipso.                                                                 | `Consultations`                                                            |
+| `health_professional`                         | Professionnels de santé.                                                      | `Consultations`, `RegexDocuments`                                          |
+| `regular_doctor_history`                      | Périodes de médecin traitant (MT / MTR).                                      | `MedecinTraitant`                                                          |
+| `biometry`                                    | Mesures biométriques.                                                         | `Biometry`                                                                 |
+| `form`, `form_answer`                         | Formulaires remplis par les patients et leurs réponses (scores).              | `Formulaire`                                                               |
+| `patient_ald`                                 | Affections de longue durée.                                                   | `ALD`                                                                      |
+| `patient_insurance`                           | Droits d'assurance maladie.                                                   | `Insurance`                                                                |
+| `drug_prescription`, `drug_posology`          | Prescriptions et posologies.                                                  | `PrescriptionATC`                                                          |
+| `patient_observation`                         | Rubriques texte du dossier (antécédents, mode de vie…).                       | `RegexPatientObservation`, `CIM10`, `CISP2`, `PaquetAnnees`                |
+| `patient_condition`, `patient_condition_date` | Pathologies reconnues dans les antécédents et leurs dates.                    | `CIM10`, `CISP2`                                                           |
+| `concept`, `concept_relationship`             | Terminologies (CIM10, CISP2, ipso) et correspondances.                        | `CIM10`, `CISP2`                                                           |
+| `smoking`                                     | Tabagisme structuré.                                                          | `PaquetAnnees`                                                             |
 
 Toutes les tables patient-dépendantes ont une colonne `patient_id`.
 

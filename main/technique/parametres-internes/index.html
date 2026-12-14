@@ -1757,6 +1757,8 @@
       
         
       
+        
+      
     
     
     
@@ -1845,6 +1847,34 @@
     
   
     RegexConsultation : recherche dans les notes de consultation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="https://ipsosante.github.io/requipso/main/blocs/regex-documents/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RegexDocuments : recherche dans les documents
   
 
     
@@ -2597,7 +2627,8 @@
     NoParams &lt;|-- AgeParams
     MultiStringParam &lt;|-- CIM10Params
     StringParam &lt;|-- BiometryParams
-    RegexParams &lt;|-- RegexConsultationParams</code></pre>
+    RegexParams &lt;|-- RegexConsultationParams
+    RegexParams &lt;|-- RegexDocumentsParams</code></pre>
 <table>
 <thead>
 <tr>
@@ -2789,6 +2820,11 @@ acceptée par <code>pl.sql_expr</code>. Elles restent des chaînes et sont éval
 <td><code>RegexPatientObservationParams</code></td>
 <td><code>parse_patient_observation_label</code></td>
 <td>Une chaîne seule → liste.</td>
+</tr>
+<tr>
+<td><code>RegexDocumentsParams</code></td>
+<td><code>parse_document_types</code></td>
+<td><code>"a|b"</code> → <code>["a", "b"]</code>.</td>
 </tr>
 <tr>
 <td><code>CategoryParam</code></td>

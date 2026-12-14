@@ -28,7 +28,7 @@ Les blocs « patient » (`Age`, `Genre`…) ont directement une seule ligne par 
 
 ## `value` : la valeur principale
 
-Son sens dépend du bloc : codes CIM10 pour `CIM10`, libellé de mesure pour `Biometry`, motifs regex pour `RegexConsultation`… La fiche de chaque bloc indique ce qu'il attend. Certains blocs n'utilisent pas `value` (`Age`, `Genre`, `Consultations`…) : laissez-la vide.
+Son sens dépend du bloc : codes CIM10 pour `CIM10`, libellé de mesure pour `Biometry`, motifs regex pour `RegexConsultation`, `RegexDocuments`… La fiche de chaque bloc indique ce qu'il attend. Certains blocs n'utilisent pas `value` (`Age`, `Genre`, `Consultations`…) : laissez-la vide.
 
 Pour plusieurs valeurs, séparez-les par `|` : `E11|E10`, ou écrivez une liste `["E11", "E10"]`.
 

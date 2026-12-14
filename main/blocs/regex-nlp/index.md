@@ -1,6 +1,6 @@
 # Recherche dans le texte libre
 
-Les blocs [`RegexConsultation`](https://ipsosante.github.io/requipso/main/blocs/regex-consultation/index.md) et [`RegexPatientObservation`](https://ipsosante.github.io/requipso/main/blocs/regex-patient-observation/index.md) recherchent des mots ou expressions dans le **texte libre** du dossier médical (notes de consultation, antécédents…). Ils reposent sur la bibliothèque de traitement du langage [edsnlp](https://aphp.github.io/edsnlp/), développée par l'AP-HP pour les textes médicaux en français.
+Les blocs [`RegexConsultation`](https://ipsosante.github.io/requipso/main/blocs/regex-consultation/index.md), [`RegexDocuments`](https://ipsosante.github.io/requipso/main/blocs/regex-documents/index.md) et [`RegexPatientObservation`](https://ipsosante.github.io/requipso/main/blocs/regex-patient-observation/index.md) recherchent des mots ou expressions dans le **texte libre** du dossier médical (notes de consultation, documents, antécédents…). Ils reposent sur la bibliothèque de traitement du langage [edsnlp](https://aphp.github.io/edsnlp/), développée par l'AP-HP pour les textes médicaux en français.
 
 Ils sont utiles quand l'information n'est pas codée : un symptôme, une habitude de vie, une pathologie mal reconnue…
 
