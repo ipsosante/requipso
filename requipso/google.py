@@ -92,7 +92,11 @@ class GoogleConnector:
         results = (
             self.service.files()
             .list(
-                q=f"'{self.folder_id}' in parents and mimeType='application/vnd.google-apps.spreadsheet'",
+                q=(
+                    f"'{self.folder_id}' in parents "
+                    "and mimeType='application/vnd.google-apps.spreadsheet' "
+                    "and trashed=false"
+                ),
                 fields="files(id, name)",
                 supportsAllDrives=True,
                 includeItemsFromAllDrives=True,
