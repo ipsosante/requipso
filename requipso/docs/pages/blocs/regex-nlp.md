@@ -1,8 +1,9 @@
 # Recherche dans le texte libre
 
-Les blocs [`RegexConsultation`](regex-consultation.md) et
+Les blocs [`RegexConsultation`](regex-consultation.md),
+[`RegexDocuments`](regex-documents.md) et
 [`RegexPatientObservation`](regex-patient-observation.md) recherchent des mots ou expressions dans
-le **texte libre** du dossier médical (notes de consultation, antécédents…). Ils reposent sur la
+le **texte libre** du dossier médical (notes de consultation, documents, antécédents…). Ils reposent sur la
 bibliothèque de traitement du langage [edsnlp](https://aphp.github.io/edsnlp/), développée par l'AP-HP
 pour les textes médicaux en français.
 

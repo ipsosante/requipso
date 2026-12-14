@@ -7,13 +7,11 @@ app = marimo.App(width="medium")
 @app.cell
 def _():
     import json
+    from importlib.metadata import version
     from pathlib import Path
 
-    from importlib.metadata import version
-
-    from platformdirs import user_config_path
-
     import marimo as mo
+    from platformdirs import user_config_path
 
     # config_path = Path(__file__).parent / ".requipso_last.json"
     config_path_parent = user_config_path(appname="requipso")
@@ -58,6 +56,7 @@ def _(config_path, mo, version):
         "# Requipso\n\n"
         + f"* Version installée: {version}\n"
         + "* [Documentation en ligne](https://ipsosante.github.io/requipso/)\n"
+        + "* [Documentation de la base](https://dbdocs.io/redipsosantefr/red)\n"
         + f"* Fichier de configuration: {config_path}"
     )
     return
@@ -549,10 +548,16 @@ def _(get_success_descriptive, inclusion, mo):
             )
 
         df_ids = pl.select(
-            pl.int_range(0, 100_000_000, eager=False).alias("final_patient_id")
+            pl.int_range(0, 1_000_000, eager=False).alias(
+                "final_patient_id"
+            )  # 1M here represents the upper bound of max(patient_id) in the original patient table
         ).with_columns(
             patient_id=pp.feistel_permute(
-                pl.col("final_patient_id"), n=100_000_000, seed=int(shuffling_key)
+                pl.col("final_patient_id"),
+                n=100_000_000,
+                seed=int(
+                    shuffling_key
+                ),  # n here should be identical to the `n` used in the ETL process
             )
         )
         df_ids = df_ids.join(patients, on="patient_id", how="inner")

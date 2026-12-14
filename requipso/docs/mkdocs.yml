@@ -110,6 +110,7 @@ plugins:
           - blocs/formulaire.md: Score principal d'un formulaire patient — PHQ-9, GAD-7, EPWORTH (Formulaire).
           - blocs/regex-nlp.md: Fonctionnement transversal de la recherche en texte libre (edsnlp et qualificatifs).
           - blocs/regex-consultation.md: Recherche textuelle dans les notes de consultation (RegexConsultation).
+          - blocs/regex-documents.md: Recherche textuelle dans les documents du dossier (RegexDocuments).
           - blocs/regex-patient-observation.md: Recherche textuelle dans les observations patient (RegexPatientObservation).
         Fonctionnement interne:
           - technique/architecture.md: Flux d'exécution, carte des modules Python et principes de conception.
@@ -188,6 +189,7 @@ nav:
       - Texte libre (NLP):
           - blocs/regex-nlp.md
           - blocs/regex-consultation.md
+          - blocs/regex-documents.md
           - blocs/regex-patient-observation.md
   - Fonctionnement interne:
       - technique/architecture.md

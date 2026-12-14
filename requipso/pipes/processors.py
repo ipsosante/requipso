@@ -182,7 +182,7 @@ class RegexProcessor:
                     pl.Series("label", [], dtype=pl.String),
                     pl.Series(output_span_attribute, [], dtype=output_span_dtype),
                     pl.Series("span_type", [], dtype=pl.String),
-                    pl.Series("patient_id", [], dtype=pl.Int32),
+                    pl.Series("patient_id", [], dtype=df.schema["patient_id"]),
                     *[
                         pl.Series(qualifier, [], dtype=pl.Boolean)
                         for qualifier in self.qualifiers
@@ -194,6 +194,9 @@ class RegexProcessor:
             ents = ents.filter(~pl.any_horizontal(*[self.qualifiers]))
 
         ents = ents.with_columns(
+            pl.col("patient_id").cast(
+                df.schema["patient_id"]
+            ),  # Keep the same patient_id type as the input dataframe (can be Int32 or UInt64 depending on ETL version)
             pl.col("note_id").alias(id_column),
             pl.col(output_span_attribute).alias(output_column_name),
         ).unique()

@@ -63,7 +63,8 @@ flowchart LR
 
 Le résultat contient une ligne par entité : `patient_id`, l'identifiant du document, `start`, `end`,
 `label`, les qualificatifs et la colonne de sortie. Les blocs y joignent ensuite leurs dates
-(ex. `RegexConsultation` joint `consultation_start_datetime` / `consultation_end_datetime`).
+(ex. `RegexConsultation` joint `consultation_start_datetime` / `consultation_end_datetime`,
+`RegexDocuments` joint `document_datetime`).
 
 ## `LenientPolarsWriter`
 

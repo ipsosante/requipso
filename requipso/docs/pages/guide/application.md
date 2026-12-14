@@ -47,10 +47,10 @@ vous pouvez donc modifier la feuille, puis recliquer, sans relancer l'applicatio
    et le tableau eux-mêmes.
 
 !!! tip "Les blocs NLP sont plus lents"
-    Les blocs qui analysent du texte libre (`RegexConsultation`, `RegexPatientObservation`,
-    `PaquetAnnees`) peuvent prendre plusieurs minutes sur toute la base. Placez-les de préférence
-    **après** des étapes qui réduisent déjà la population : ils ne traitent que les patients retenus
-    par l'étape parente.
+    Les blocs qui analysent du texte libre (`RegexConsultation`, `RegexDocuments`,
+    `RegexPatientObservation`, `PaquetAnnees`) peuvent prendre plusieurs minutes sur toute la base.
+    Placez-les de préférence **après** des étapes qui réduisent déjà la population : ils ne traitent
+    que les patients retenus par l'étape parente.
 
 ### Recalcul automatique
 

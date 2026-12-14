@@ -28,14 +28,25 @@ BLOCK_TYPES = {
 }
 
 FAMILIES: dict[str, list[str]] = {
-    "Patient": ["Age", "EstVivant", "Genre", "Departement", "CodePostal", "PaquetAnnees"],
+    "Patient": [
+        "Age",
+        "EstVivant",
+        "Genre",
+        "Departement",
+        "CodePostal",
+        "PaquetAnnees",
+    ],
     "Parcours de soins": ["MedecinTraitant", "Consultations"],
     "Couverture": ["ALD", "Insurance"],
     "Antécédents": ["CIM10", "CISP2"],
     "Prescriptions": ["PrescriptionATC", "RegexPrescription"],
     "Biométrie": ["Biometry"],
     "Formulaires": ["Formulaire"],
-    "Texte libre (NLP)": ["RegexConsultation", "RegexPatientObservation"],
+    "Texte libre (NLP)": [
+        "RegexConsultation",
+        "RegexDocuments",
+        "RegexPatientObservation",
+    ],
     "Branches et scores": ["Negation", "Score"],
 }
 
@@ -57,6 +68,7 @@ PAGES = {
     "Biometry": "biometry.md",
     "Formulaire": "formulaire.md",
     "RegexConsultation": "regex-consultation.md",
+    "RegexDocuments": "regex-documents.md",
     "RegexPatientObservation": "regex-patient-observation.md",
     "Negation": "../guide/onglet-inclusion.md#negation",
     "Score": "../guide/onglet-inclusion.md#score",
@@ -178,7 +190,9 @@ def define_env(env: Any) -> None:
             ]
             for param, spec in sorted(sig.specific_parameters.items()):
                 default = spec["default"]
-                default_json = None if default is None else json.dumps(default, ensure_ascii=False)
+                default_json = (
+                    None if default is None else json.dumps(default, ensure_ascii=False)
+                )
                 lines.append(
                     f"| `{param}` | {_code(spec['type'])} | {_code(default_json)} "
                     f"| {_cell(spec['description'])} |"

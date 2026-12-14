@@ -25,6 +25,7 @@ classDiagram
     MultiStringParam <|-- CIM10Params
     StringParam <|-- BiometryParams
     RegexParams <|-- RegexConsultationParams
+    RegexParams <|-- RegexDocumentsParams
 ```
 
 | Classe | `value` | Usage |
@@ -137,4 +138,5 @@ Les valeurs ne sont **pas échappées** : ce sont des expressions régulières (
 | `ALDParams` | `pad_with_zeros` | `8` → `08`, `6.1` → `06.1`. |
 | `RegexParams` | `check_if_value_is_edsnlp_pipe` | Si une seule valeur `edsnlp.xxx`, vérifie que `xxx` existe dans `edsnlp.pipes`. |
 | `RegexPatientObservationParams` | `parse_patient_observation_label` | Une chaîne seule → liste. |
+| `RegexDocumentsParams` | `parse_document_types` | `"a|b"` → `["a", "b"]`. |
 | `CategoryParam` | `validate_choice` | `value` doit être dans `allowed`. |

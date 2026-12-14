@@ -12,8 +12,9 @@ Les tables utilisées par les blocs actuels :
 | --- | --- | --- |
 | `patient` | Une ligne par patient : naissance, décès, genre, code postal. | `Age`, `EstVivant`, `Genre`, `Departement`, `CodePostal`, `Biometry` (IMC) |
 | `consultation` | Consultations, motifs, statuts, textes libres. | `Consultations`, `RegexConsultation` |
+| `document` | Documents du dossier (courriers, comptes rendus, ordonnances…) et leur texte. | `RegexDocuments` |
 | `medical_center` | Centres ipso. | `Consultations` |
-| `health_professional` | Professionnels de santé. | `Consultations` |
+| `health_professional` | Professionnels de santé. | `Consultations`, `RegexDocuments` |
 | `regular_doctor_history` | Périodes de médecin traitant (MT / MTR). | `MedecinTraitant` |
 | `biometry` | Mesures biométriques. | `Biometry` |
 | `form`, `form_answer` | Formulaires remplis par les patients et leurs réponses (scores). | `Formulaire` |

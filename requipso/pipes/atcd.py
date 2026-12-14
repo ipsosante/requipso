@@ -41,6 +41,32 @@ class RegexConsultationParams(RegexParams):
     pass
 
 
+class RegexDocumentsParams(RegexParams):
+    """Parameters for regex search in patient documents."""
+
+    include_internal_docs: bool = Field(
+        default=False,
+        description=(
+            "Si True, recherche dans tous les documents. Si False, garde que les documents "
+            "non-générés à ipso (PDFs externes)"
+        ),
+    )
+    document_types: list[str] = Field(
+        default=[],
+        description=(
+            "Types de documents à rechercher (colonne document_type). "
+            "Une liste vide garde tous les types."
+        ),
+    )
+
+    @field_validator("document_types", mode="before")
+    @classmethod
+    def parse_document_types(cls, v):
+        if isinstance(v, str):
+            return [part.strip() for part in v.split("|") if part.strip()]
+        return v
+
+
 class CISP2Params(MultiStringParam):
     """Parameters for CISP2 block."""
 
@@ -173,6 +199,89 @@ class RegexConsultation(TableBlock[RegexConsultationParams]):
         )
 
         return result
+
+
+class RegexDocuments(TableBlock[RegexDocumentsParams]):
+    """Returns regex matches found in patient document text."""
+
+    config = BlockConfig(
+        output_type=OutputType.BOOLEAN,
+        block_type="event",
+        date_column="document_datetime",
+        description=(
+            "Retourne les entités extraites du texte des documents du patient "
+            "correspondant à la regex ou à la pipe edsnlp spécifiée."
+        ),
+    )
+
+    def __init__(
+        self,
+        params: RegexDocumentsParams,
+        name: str | None = None,
+    ):
+        super().__init__(name=name, params=params)
+        processor_params = params.get_regex_and_pipe()
+        self.processor = RegexProcessor(
+            pattern=processor_params["pattern"],
+            qualifiers=params.qualifiers,
+            pipe=processor_params["pipe"],
+        )
+
+    def transform(  # type: ignore[override]
+        self,
+        document: pl.DataFrame,
+        health_professional: pl.DataFrame,
+    ) -> pl.DataFrame:
+        date_column = self.start_date_column
+        assert date_column is not None
+
+        docs = document
+        if self.params.document_types:
+            docs = docs.filter(
+                pl.col("document_type").is_in(self.params.document_types)
+            )
+
+        # Internal documents are those written by a health professional of the
+        # practice. An anti-join drops them and keeps null authors, because
+        # null keys do not match.
+        if not self.params.include_internal_docs:
+            internal_authors = health_professional.select(
+                pl.col("health_professional_id")
+                .cast(docs.schema["document_author_id"])
+                .alias("document_author_id")
+            )
+            docs = docs.join(internal_authors, on="document_author_id", how="anti")
+
+        notes = docs.filter(
+            pl.col("document_text").is_not_null() & (pl.col("document_text") != "")
+        ).select(
+            "patient_id",
+            "document_id",
+            "document_text",
+            date_column,
+        )
+
+        if notes.is_empty():
+            return pl.DataFrame(
+                schema={
+                    "patient_id": notes.schema["patient_id"],
+                    self.name: pl.String,
+                    date_column: notes.schema[date_column],
+                }
+            )
+
+        result = self.processor.process(
+            notes,
+            id_column="document_id",
+            text_column="document_text",
+            output_column_name=self.name,
+        )
+
+        return result.join(
+            notes.select("document_id", date_column),
+            on="document_id",
+            how="inner",
+        )
 
 
 # =============================================================================
