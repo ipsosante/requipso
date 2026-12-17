@@ -82,6 +82,7 @@ Le contrat de `transform` :
 | Les **noms des arguments** sont des noms de tables RED (`act`, `consultation`). | `execute` charge les tables d'après la signature et les filtre sur les patients d'entrée. |
 | Renvoyer `patient_id` et une colonne **`self.name`** (la valeur `x`). | Agrégation, `post_func` et résultats travaillent sur cette colonne. |
 | Renvoyer les colonnes de `config.date_column`. | `execute` les copie dans `start_date` / `end_date`. |
+| Renvoyer une colonne `context` (texte de relecture, construit avec `requipso/pipes/context.py`). | `execute` la range dans `all_results[name]["events"]` pour les annotateurs (voir [Contexte de relecture](blocs-internes.md#contexte-de-relecture)). |
 | Ne pas agréger, ne pas filtrer sur les dates, ne pas rajouter les patients manquants. | C'est le rôle de `execute`, piloté par `agg_func`, `date_sql` et la jointure finale. |
 | Utiliser `self.reference_date` si le calcul dépend de la date de référence. | Il est résolu avant l'appel (voir `Age`). |
 
@@ -109,6 +110,7 @@ block.execute(data, reference_date=datetime.datetime(2024, 12, 31))
 
 data.all_results["frottis"]["post"]    # une ligne par patient
 data.all_results["frottis"]["dates"]   # les actes retenus
+data.all_results["frottis"]["events"]  # les actes retenus, avec leur context
 ```
 
 ## 6. Mettre à jour les onglets de référence du Sheet

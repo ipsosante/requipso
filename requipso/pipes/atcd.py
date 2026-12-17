@@ -9,6 +9,7 @@ import polars as pl
 from pydantic import Field, field_validator
 
 from .base import BlockConfig, OutputType, TableBlock
+from .context import field, fmt_date, highlight_expr, lines, merge_contexts, period
 from .params import MultiStringParam, TransformFunc
 from .processors import RegexParams, RegexProcessor
 
@@ -121,7 +122,7 @@ class RegexPatientObservation(TableBlock[RegexPatientObservationParams]):
         self.processor = RegexProcessor(
             pattern=processor_params["pattern"],
             qualifiers=params.qualifiers,
-            pipe=processor_params["pipe"],
+            pipes=processor_params["pipes"],
         )
 
     def transform(  # type: ignore[override]
@@ -140,7 +141,19 @@ class RegexPatientObservation(TableBlock[RegexPatientObservationParams]):
             text_column="patient_observation_value",
             output_column_name=self.name,
         )
-        return result
+        return result.join(
+            notes.select("patient_observation_id", "patient_observation_label"),
+            on="patient_observation_id",
+            how="left",
+        ).with_columns(
+            context=lines(
+                field("Observation", "patient_observation_label"),
+                pl.col("context"),
+            )
+        )
+
+
+OBSERVATION_HEADER = "## OBSERVATION ##\n\n"
 
 
 class RegexConsultation(TableBlock[RegexConsultationParams]):
@@ -163,7 +176,7 @@ class RegexConsultation(TableBlock[RegexConsultationParams]):
         self.processor = RegexProcessor(
             pattern=processor_params["pattern"],
             qualifiers=params.qualifiers,
-            pipe=processor_params["pipe"],
+            pipes=processor_params["pipes"],
         )
 
     def transform(  # type: ignore[override]
@@ -174,7 +187,7 @@ class RegexConsultation(TableBlock[RegexConsultationParams]):
             "patient_id",
             "consultation_id",
             consultation_text=(
-                pl.lit("## OBSERVATION ##\n\n")
+                pl.lit(OBSERVATION_HEADER)
                 + pl.col("consultation_observation")
                 + pl.lit("\n\n## CONCLUSION ##\n\n")
                 + pl.col("consultation_conclusion")
@@ -188,17 +201,30 @@ class RegexConsultation(TableBlock[RegexConsultationParams]):
             output_column_name=self.name,
         )
 
-        result = result.join(
+        conclusion_start = (
+            len(OBSERVATION_HEADER) + pl.col("consultation_observation").str.len_chars()
+        )
+        return result.join(
             consultation.select(
                 "consultation_id",
+                "consultation_observation",
                 self.start_date_column,
                 self.end_date_column,
             ),
             on="consultation_id",
             how="inner",
+        ).with_columns(
+            context=lines(
+                field("Consultation", fmt_date("consultation_start_datetime")),
+                field(
+                    "Section",
+                    pl.when(pl.col("start") >= conclusion_start)
+                    .then(pl.lit("conclusion"))
+                    .otherwise(pl.lit("observation")),
+                ),
+                pl.col("context"),
+            )
         )
-
-        return result
 
 
 class RegexDocuments(TableBlock[RegexDocumentsParams]):
@@ -224,7 +250,7 @@ class RegexDocuments(TableBlock[RegexDocumentsParams]):
         self.processor = RegexProcessor(
             pattern=processor_params["pattern"],
             qualifiers=params.qualifiers,
-            pipe=processor_params["pipe"],
+            pipes=processor_params["pipes"],
         )
 
     def transform(  # type: ignore[override]
@@ -258,6 +284,8 @@ class RegexDocuments(TableBlock[RegexDocumentsParams]):
             "patient_id",
             "document_id",
             "document_text",
+            "document_title",
+            "document_type",
             date_column,
         )
 
@@ -267,6 +295,7 @@ class RegexDocuments(TableBlock[RegexDocumentsParams]):
                     "patient_id": notes.schema["patient_id"],
                     self.name: pl.String,
                     date_column: notes.schema[date_column],
+                    "context": pl.String,
                 }
             )
 
@@ -278,10 +307,101 @@ class RegexDocuments(TableBlock[RegexDocumentsParams]):
         )
 
         return result.join(
-            notes.select("document_id", date_column),
+            notes.select("document_id", "document_title", "document_type", date_column),
             on="document_id",
             how="inner",
+        ).with_columns(
+            context=lines(
+                field("Document", "document_title"),
+                field("Type", "document_type"),
+                field("Date", fmt_date(date_column)),
+                pl.col("context"),
+            )
         )
+
+
+# =============================================================================
+# Coded conditions (shared by CISP2 and CIM10)
+# =============================================================================
+
+
+def _mapped_conditions(
+    mapped: pl.DataFrame,
+    patient_condition: pl.DataFrame,
+    patient_observation: pl.DataFrame,
+    patient_condition_date: pl.DataFrame,
+    name: str,
+    code_label: str,
+) -> pl.DataFrame:
+    """Background conditions whose concept is in ``mapped`` (columns ``condition_concept_id``, ``name``).
+
+    One row per (patient, code, date range); ``context`` lists the conditions behind it.
+    """
+    date_ranges = patient_condition_date.group_by("patient_condition_id").agg(
+        pl.col("patient_condition_date").min().alias("condition_start_date"),
+        pl.col("patient_condition_date").max().alias("condition_end_date"),
+        pl.col("patient_condition_date_source")
+        .cast(pl.String)
+        .unique()
+        .sort()
+        .str.join(", ")
+        .alias("date_source"),
+    )
+
+    kept_patient_condition = (
+        patient_condition.filter(
+            pl.col("condition_concept_type") == "pathology",
+            ~pl.col("discarded"),
+        )
+        .join(
+            patient_observation.filter(
+                pl.col("patient_observation_label").is_in(
+                    [
+                        "gynecologic_background_data",
+                        "chirurgical_background_data",
+                        "medical_background_data",
+                    ]
+                )
+            ).select(
+                "patient_observation_id",
+                "patient_observation_label",
+                "patient_observation_value",
+            ),
+            on="patient_observation_id",
+            how="inner",
+        )
+        .join(
+            mapped,
+            on="condition_concept_id",
+            how="inner",
+        )
+        .join(
+            date_ranges,
+            on="patient_condition_id",
+            how="left",
+        )
+    )
+
+    keys = ["patient_id", name, "condition_start_date", "condition_end_date"]
+    return merge_contexts(
+        kept_patient_condition.select(
+            *keys,
+            context=lines(
+                field(code_label, name),
+                field("Condition", "condition_concept_label"),
+                field(
+                    "Dates",
+                    pl.concat_str(
+                        period("condition_start_date", "condition_end_date"),
+                        pl.format(" (source : {})", "date_source").fill_null(""),
+                    ),
+                ),
+                field("Observation", "patient_observation_label"),
+                highlight_expr("patient_observation_value", "start_char", "end_char"),
+            ),
+        ),
+        keys,
+    )
 
 
 # =============================================================================
@@ -339,44 +459,14 @@ class CISP2(TableBlock[CISP2Params]):
             )
         )
 
-        date_ranges = patient_condition_date.group_by("patient_condition_id").agg(
-            pl.col("patient_condition_date").min().alias("condition_start_date"),
-            pl.col("patient_condition_date").max().alias("condition_end_date"),
+        return _mapped_conditions(
+            mapped,
+            patient_condition,
+            patient_observation,
+            patient_condition_date,
+            name=self.name,
+            code_label="Code CISP2",
         )
-
-        kept_patient_condition = (
-            patient_condition.filter(pl.col("condition_concept_type") == "pathology")
-            .join(
-                patient_observation.filter(
-                    pl.col("patient_observation_label").is_in(
-                        [
-                            "gynecologic_background_data",
-                            "chirurgical_background_data",
-                            "medical_background_data",
-                        ]
-                    )
-                ).select("patient_observation_id"),
-                on="patient_observation_id",
-                how="inner",
-            )
-            .join(
-                mapped,
-                on="condition_concept_id",
-                how="inner",
-            )
-            .join(
-                date_ranges,
-                on="patient_condition_id",
-                how="left",
-            )
-        )
-
-        return kept_patient_condition.select(
-            "patient_id",
-            self.name,
-            self.start_date_column,
-            self.end_date_column,
-        ).unique()
 
 
 # =============================================================================
@@ -434,41 +524,11 @@ class CIM10(TableBlock[CIM10Params]):
             )
         )
 
-        date_ranges = patient_condition_date.group_by("patient_condition_id").agg(
-            pl.col("patient_condition_date").min().alias("condition_start_date"),
-            pl.col("patient_condition_date").max().alias("condition_end_date"),
+        return _mapped_conditions(
+            mapped,
+            patient_condition,
+            patient_observation,
+            patient_condition_date,
+            name=self.name,
+            code_label="Code CIM10",
         )
-
-        kept_patient_condition = (
-            patient_condition.filter(pl.col("condition_concept_type") == "pathology")
-            .join(
-                patient_observation.filter(
-                    pl.col("patient_observation_label").is_in(
-                        [
-                            "gynecologic_background_data",
-                            "chirurgical_background_data",
-                            "medical_background_data",
-                        ]
-                    )
-                ).select("patient_observation_id"),
-                on="patient_observation_id",
-                how="inner",
-            )
-            .join(
-                mapped,
-                on="condition_concept_id",
-                how="inner",
-            )
-            .join(
-                date_ranges,
-                on="patient_condition_id",
-                how="left",
-            )
-        )
-
-        return kept_patient_condition.select(
-            "patient_id",
-            self.name,
-            self.start_date_column,
-            self.end_date_column,
-        ).unique()

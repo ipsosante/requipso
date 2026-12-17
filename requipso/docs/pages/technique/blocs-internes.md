@@ -109,6 +109,7 @@ sequenceDiagram
     opt agg_func
         B->>B: group_by(patient_id).agg(agg_func(x))
     end
+    B->>D: all_results[name]["events"] = événements + context + produces_value
     B->>B: jointure gauche avec tous les patients d'entrée
     opt post_func
         B->>B: post_func(x)
@@ -134,6 +135,34 @@ Points importants :
 7. **La jointure gauche** sur la liste des patients d'entrée (ou tous les patients) garantit une ligne
    par patient ; les patients sans ligne ont `null`.
 8. **`post_func`** est appliqué colonne entière, nulls compris.
+
+## Contexte de relecture
+
+Pour la relecture par des annotateurs, chaque bloc renvoie une colonne `context` : un court texte
+multi-ligne qui montre la donnée source derrière `x` (date de naissance pour `Age`, extrait de texte
+pour les blocs regex, posologie pour les prescriptions…). `execute` la range, avec les événements
+retenus après `date_sql`, dans `all_results[name]["events"]` :
+
+| Colonne | Contenu |
+| --- | --- |
+| `patient_id`, `name` | Le patient et la valeur `x` de l'événement (avant agrégation). |
+| `start_date`, `end_date` | Si le bloc est daté. |
+| `context` | Texte de relecture, `null` si le bloc n'en fournit pas. |
+| `produces_value` | Vrai pour les événements à l'origine de la valeur du patient : le premier / dernier événement (ordre des dates) pour `FIRST(x)` / `LAST(x)` ; les événements égaux à la valeur agrégée pour les autres agrégations qui choisissent un événement (`MAX(x)`, `MIN(x)`…, ex-aequo compris) ; sinon (`COUNT(x)`, `SUM(x)`, pas d'`agg_func`) tous les événements du patient. |
+
+`context` n'est pas recopié dans `post`. Les helpers de `requipso/pipes/context.py` construisent ce
+texte : `field("Libellé", col)` donne une ligne `Libellé : valeur` (ou rien si la valeur est nulle),
+`lines(...)` les assemble, `period`, `fmt_date` et `yes_no` formatent dates et booléens, et
+`highlight` / `highlight_expr` extraient les 2 phrases autour d'une position de texte en encadrant le
+passage par `<<<` et `>>>`. `merge_contexts` déduplique comme `unique()` en concaténant les contextes
+fusionnés (utilisé par `CIM10` / `CISP2` pour ne pas changer leur `COUNT(x)`).
+
+Les blocs composites (`CombinedBlock`, `Score`, `Negation`) n'ont pas d'`events` : on relit ceux de
+leurs sous-blocs.
+
+Ces contextes contiennent du texte médical des patients : ils suivent les mêmes règles que les
+exports RED (pas de sortie de l'environnement). Ils sont construits à partir des colonnes
+pseudonymisées, jamais des colonnes `_ident`.
 
 ## Résolution de la date de référence
 

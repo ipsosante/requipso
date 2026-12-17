@@ -13,7 +13,7 @@ défaut, il garde les patients ayant au moins un de ces antécédents.
 | --- | --- | --- |
 | `concept` | `concept_id`, `concept_code`, `concept_vocabulary` | Codes CIM10 (`cim10`) et pathologies ipso (`ipso_pathology`). |
 | `concept_relationship` | `concept_id_1`, `concept_id_2` | Correspondance CIM10 → pathologie ipso. |
-| `patient_condition` | `patient_id`, `patient_condition_id`, `patient_observation_id`, `condition_concept_id`, `condition_concept_type` | Pathologies reconnues dans les antécédents. |
+| `patient_condition` | `patient_id`, `patient_condition_id`, `patient_observation_id`, `condition_concept_id`, `condition_concept_type`, `discarded` | Pathologies reconnues dans les antécédents. |
 | `patient_observation` | `patient_observation_id`, `patient_observation_label` | Rubrique du dossier où l'antécédent est écrit. |
 | `patient_condition_date` | `patient_condition_id`, `patient_condition_date` | Dates associées à chaque antécédent. |
 
@@ -33,7 +33,8 @@ flowchart LR
    la table de correspondance.
 3. Les antécédents des patients correspondant à ces pathologies sont gardés, à condition d'être de
    type `pathology` et écrits dans les rubriques **antécédents médicaux**, **chirurgicaux** ou
-   **gynécologiques**.
+   **gynécologiques**, et à condition de ne pas avoir été écartés par le NLP
+   (`discarded` : antécédent nié ou hypothétique).
 4. `x` = le code CIM10 ; `agg_func = COUNT(x)` compte les antécédents trouvés.
 5. `start_date` / `end_date` = plus ancienne / plus récente date associée à l'antécédent (date
    extraite du texte, ou date de création / modification de la ligne).

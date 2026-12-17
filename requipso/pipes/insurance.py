@@ -4,6 +4,7 @@ import polars as pl
 from pydantic import Field, field_validator
 
 from .base import BlockConfig, OutputType, TableBlock
+from .context import field, lines, period
 from .params import MultiStringParam, TransformFunc
 
 
@@ -54,6 +55,15 @@ class ALD(TableBlock[ALDParams]):
             pl.col("patient_ald_code").alias(self.name),
             self.start_date_column,
             self.end_date_column,
+            context=lines(
+                field("Code ALD", "patient_ald_code"),
+                field("Libellé", "patient_ald_label"),
+                field("Chapitre", "patient_ald_chapter_label"),
+                field(
+                    "Période", period("patient_ald_start_date", "patient_ald_end_date")
+                ),
+                pl.when(pl.col("patient_ald_is_off_list")).then(pl.lit("Hors liste")),
+            ),
         )
 
 
@@ -87,4 +97,13 @@ class Insurance(TableBlock[InsuranceParams]):
             pl.col("patient_insurance_type_label").alias(self.name),
             self.start_date_column,
             self.end_date_column,
+            context=lines(
+                field("Assurance", "patient_insurance_type_label"),
+                field(
+                    "Période",
+                    period(
+                        "patient_insurance_start_date", "patient_insurance_end_date"
+                    ),
+                ),
+            ),
         )

@@ -17,8 +17,27 @@ from edsnlp.data.polars import PolarsWriter
 from edsnlp.pipes import terminations
 from edsnlp.utils.collections import flatten
 from pydantic import Field, field_validator
+from spacy.tokens import Doc
 
+from .context import N_SENTENCES, highlight
 from .params import MultiStringParam, TransformFunc
+
+
+def ents_with_context(
+    doc: Doc, converter: Any, n_sentences: int = N_SENTENCES, **converter_kwargs: Any
+) -> list[dict[str, Any]]:
+    """Run the edsnlp ``ents`` converter and add each entity's highlighted sentence window.
+
+    Module-level so that multiprocessing workers can unpickle it.
+    """
+    rows: list[dict[str, Any]] = converter(doc, **converter_kwargs)
+    if rows:
+        starts = [sent.start_char for sent in doc.sents]
+        for row in rows:
+            row["context"] = highlight(
+                doc.text, row["start"], row["end"], starts, n_sentences
+            )
+    return rows
 
 
 class LenientPolarsWriter(PolarsWriter):
@@ -60,20 +79,20 @@ class RegexProcessor:
         self,
         pattern: str | None,
         qualifiers: list[str] | None = None,
-        pipe: str | None = None,
+        pipes: list[str] | None = None,
     ):
         """Initialize the regex processor.
 
         Args:
             pattern: Regex pattern to match (optional)
             qualifiers: NLP qualifiers to use (default: negation, hypothesis, family)
-            pipe: Optional existing edsnlp pipe name to use instead of regex
+            pipes: Optional existing edsnlp pipe names to use instead of regex
         """
         self.pattern = pattern
         self.qualifiers = (
             qualifiers if qualifiers is not None else ["negation", "hypothesis"]
         )
-        self.pipe = pipe
+        self.pipes = pipes or []
 
         termination = terminations.termination
         termination += ["\n-", "\n\t-"]  # Adding "-" as a "sentece-separator"
@@ -81,9 +100,10 @@ class RegexProcessor:
         nlp = edsnlp.blank("eds")
         nlp.add_pipe(eds.sentences())
         nlp.add_pipe(eds.normalizer())
-        if self.pipe is not None:
-            pipe_cls = getattr(eds, self.pipe)
-            nlp.add_pipe(pipe_cls())
+        if self.pipes:
+            for pipe in self.pipes:
+                pipe_cls = getattr(eds, pipe)
+                nlp.add_pipe(pipe_cls())
         else:
             nlp.add_pipe(
                 eds.matcher(
@@ -117,7 +137,9 @@ class RegexProcessor:
             If None, the lexical_variant is used and the dtype is String.
 
         Returns:
-            DataFrame with the original columns plus output_column_name
+            DataFrame with one row per entity: output_column_name, the id column,
+            start/end offsets, qualifiers, and ``context`` (the sentences around the
+            entity, with the entity between ``<<<`` and ``>>>``)
         """
 
         df = df.with_columns(
@@ -165,9 +187,9 @@ class RegexProcessor:
             ),
         )
         ents: pl.DataFrame = (
-            docs.map(converter, kwargs=converter_kwargs).write(
-                LenientPolarsWriter(schema_overrides=schema_overrides)
-            )
+            docs.map(
+                ents_with_context, kwargs={"converter": converter, **converter_kwargs}
+            ).write(LenientPolarsWriter(schema_overrides=schema_overrides))
         ).with_columns(
             pl.col(pl.Int64).cast(pl.Int32),
         )
@@ -182,6 +204,7 @@ class RegexProcessor:
                     pl.Series("label", [], dtype=pl.String),
                     pl.Series(output_span_attribute, [], dtype=output_span_dtype),
                     pl.Series("span_type", [], dtype=pl.String),
+                    pl.Series("context", [], dtype=pl.String),
                     pl.Series("patient_id", [], dtype=df.schema["patient_id"]),
                     *[
                         pl.Series(qualifier, [], dtype=pl.Boolean)
@@ -209,7 +232,7 @@ class RegexParams(MultiStringParam):
 
     value: list[str] = Field(
         default=[],
-        description="[HELP] regex / Liste de regex / pipe edsnlp (e.g. 'edsnlp.diabetes') à appliquer.",
+        description="[HELP] regex / Liste de regex / pipe(s) edsnlp (e.g. 'edsnlp.diabetes' ou 'edsnlp.diabetes|edsnlp.ckd') à appliquer. Ne pas mélanger regex et pipes edsnlp.",
     )
     qualifiers: list[str] = Field(
         default=["negation", "hypothesis"],
@@ -225,29 +248,32 @@ class RegexParams(MultiStringParam):
     @field_validator("value", mode="after")
     def check_if_value_is_edsnlp_pipe(cls, v):
         # Occurs after the default MultiStringParam validation, so self.value is already a list of strings
-        if (not v) or (len(v) > 1):
-            return (
-                v  # If it's empty or has multiple values, we skip the edsnlp pipe check
+        pipes = [item for item in v if item.startswith("edsnlp.")]
+        if not pipes:
+            return v
+        if len(pipes) != len(v):
+            raise ValueError(
+                "Cannot mix edsnlp pipes and regexes in the same value: "
+                "use either only 'edsnlp.xxx' entries or only regexes."
             )
 
-        if not v:
-            return v
-
-        pipe = v[0]  # At this stage, we know there is only one value
-        if pipe.startswith("edsnlp."):
+        for pipe in pipes:
             pipe_name = pipe[len("edsnlp.") :]
             if pipe_name not in dir(eds):
                 raise ValueError(
                     f"Specified edsnlp pipe '{pipe_name}' not found in edsnlp.pipes."
                 )
 
-        return v
+        return list(dict.fromkeys(v))
 
-    def get_regex_and_pipe(self) -> dict[str, str | None]:
-        """Return a tuple of (regex_pattern, edsnlp_pipe) based on the value."""
+    def get_regex_and_pipe(self) -> dict[str, Any]:
+        """Return the regex pattern or the edsnlp pipe names based on the value."""
         if not self.value:
-            return {"pattern": None, "pipe": None}
-        if len(self.value) == 1 and self.value[0].startswith("edsnlp."):
-            return {"pattern": None, "pipe": self.value[0][len("edsnlp.") :]}
+            return {"pattern": None, "pipes": None}
+        if all(item.startswith("edsnlp.") for item in self.value):
+            return {
+                "pattern": None,
+                "pipes": [item[len("edsnlp.") :] for item in self.value],
+            }
         regex_pattern = self.get_regex(case=False)
-        return {"pattern": regex_pattern, "pipe": None}
+        return {"pattern": regex_pattern, "pipes": None}

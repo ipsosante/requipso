@@ -10,6 +10,7 @@ import polars as pl
 from pydantic import Field
 
 from .base import BlockConfig, OutputType, TableBlock
+from .context import field, fmt_date, lines
 from .params import BlockParams, StringParam, TransformFunc
 
 
@@ -139,10 +140,19 @@ class Biometry(TableBlock[BiometryParams]):
         result = result.filter(pl.col("is_valid")).drop("is_valid")
 
         # compute BMI
+        bmi = pl.col("weight") / (pl.col("height") / 100) ** 2
         result = result.select(
             "patient_id",
-            (pl.col("weight") / (pl.col("height") / 100) ** 2).alias(self.name),
+            bmi.alias(self.name),
             pl.col("weight_dt").alias(self.start_date_column),
+            context=pl.format(
+                "Poids : {} kg ({}) / Taille : {} cm ({}) → IMC {}",
+                "weight",
+                fmt_date("weight_dt"),
+                "height",
+                fmt_date("height_dt"),
+                bmi.round(1),
+            ),
         )
 
         return result
@@ -161,6 +171,10 @@ class Biometry(TableBlock[BiometryParams]):
                 "patient_id",
                 pl.col(column).alias(self.name),
                 pl.col(self.start_date_column),
+                context=lines(
+                    field(biometry_label, column),
+                    field("Date", fmt_date("biometry_date")),
+                ),
             )
         min_val, max_val = MINMAX_VALUES.get(biometry_label, (None, None))
         if min_val is not None and max_val is not None:

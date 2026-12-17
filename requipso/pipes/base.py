@@ -258,6 +258,8 @@ class TableBlock(BaseBlock, Generic[ParamsT]):
         self.set_reference_date(data, reference_date)
 
         df = self.transform(**tables)
+        if "context" not in df.columns:
+            df = df.with_columns(context=pl.lit(None, dtype=pl.String))
         if self.start_date_column is not None:
             df = df.with_columns(
                 start_date=pl.col(self.start_date_column),
@@ -280,6 +282,14 @@ class TableBlock(BaseBlock, Generic[ParamsT]):
                 pl.col("end_date").dt.date().alias("end_date"),
             )
 
+        events = df.select(
+            "patient_id",
+            self.name,
+            *(["start_date", "end_date"] if self.has_date else []),
+            "context",
+        )
+        df = df.drop("context")
+
         # Aggregate to patient level
         agg = self.params.agg_func
 
@@ -287,6 +297,8 @@ class TableBlock(BaseBlock, Generic[ParamsT]):
             # print(f"Applying aggregation for block {self.name}: {agg}")
             aggs = [agg(pl.col(self.name)).alias(self.name)]
             df = df.group_by("patient_id").agg(*aggs)
+
+        data.all_results[self.name]["events"] = self.flag_value_events(events, df)
 
         # Adding all patients back
         all_patients = (
@@ -307,6 +319,55 @@ class TableBlock(BaseBlock, Generic[ParamsT]):
         print(self.name, df.group_by(self.name).len())
 
         return data
+
+    def selected_position(self) -> Literal["first", "last"] | None:
+        """``"first"`` / ``"last"`` if ``agg_func`` is exactly ``FIRST(x)`` / ``LAST(x)``."""
+        sql = getattr(self.params.agg_func, "keywords", {}).get("sql")
+        if not isinstance(sql, str):
+            return None
+        node = parse_one(sql.replace('"', "'"))
+        if not (isinstance(node.this, exp.Column) and node.this.name == "x"):
+            return None
+        if isinstance(node, exp.First):
+            return "first"
+        if isinstance(node, exp.Last):
+            return "last"
+        return None
+
+    def flag_value_events(
+        self, events: pl.DataFrame, values: pl.DataFrame
+    ) -> pl.DataFrame:
+        """Add ``produces_value``: True for the events behind the patient's aggregated value.
+
+        ``FIRST(x)`` / ``LAST(x)`` flag the first / last event in date order. Other selecting
+        aggregations (``MAX(x)``…) flag the events equal to the aggregated value, ties
+        included. When no event equals it (``COUNT(x)``, ``SUM(x)``…), every event of the
+        patient contributed.
+        """
+        position = self.selected_position()
+        if position is not None:
+            row = pl.int_range(pl.len()).over("patient_id")
+            last_row = pl.len().over("patient_id") - 1
+            return events.with_columns(
+                produces_value=row == (0 if position == "first" else last_row)
+            )
+
+        if (
+            self.params.agg_func is None
+            or values.schema[self.name] != events.schema[self.name]
+        ):
+            return events.with_columns(produces_value=pl.lit(True))
+
+        is_value = pl.col(self.name).eq_missing(pl.col("_value"))
+        return (
+            events.join(
+                values.select("patient_id", pl.col(self.name).alias("_value")),
+                on="patient_id",
+                how="left",
+            )
+            .with_columns(produces_value=is_value | ~is_value.any().over("patient_id"))
+            .drop("_value")
+        )
 
 
 # =============================================================================

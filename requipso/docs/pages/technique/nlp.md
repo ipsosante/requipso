@@ -7,9 +7,9 @@
 class RegexConsultation(TableBlock[RegexConsultationParams]):
     def __init__(self, params, name=None):
         super().__init__(name=name, params=params)
-        p = params.get_regex_and_pipe()          # {"pattern": ..., "pipe": ...}
+        p = params.get_regex_and_pipe()          # {"pattern": ..., "pipes": ...}
         self.processor = RegexProcessor(
-            pattern=p["pattern"], qualifiers=params.qualifiers, pipe=p["pipe"]
+            pattern=p["pattern"], qualifiers=params.qualifiers, pipes=p["pipes"]
         )
 
     def transform(self, consultation):
@@ -27,7 +27,7 @@ flowchart LR
     blank["edsnlp.blank('eds')"] --> sent["eds.sentences()"]
     sent --> norm["eds.normalizer()"]
     norm --> match{"pipe ?"}
-    match -->|"oui"| pipe["eds.nom_du_pipe()"]
+    match -->|"oui"| pipe["eds.pipe_1(), eds.pipe_2(), ..."]
     match -->|"non"| matcher["eds.matcher(regex, attr='NORM')"]
     pipe --> quals["qualificatifs<br/>eds.negation, eds.hypothesis, ..."]
     matcher --> quals
@@ -35,9 +35,11 @@ flowchart LR
 
 - **`eds.normalizer`** produit l'attribut `NORM` (minuscules, sans accents, guillemets et espaces
   normalisés). Le `matcher` regex travaille sur `NORM` : un motif accentué ne correspond jamais.
-- **`get_regex_and_pipe`** : si `value` contient une seule entrée `edsnlp.xxx`, le pipeline `xxx` de
-  `edsnlp.pipes` est ajouté à la place du matcher ; sinon les valeurs sont combinées en
-  `(?i)(v1|v2|…)`.
+- **`get_regex_and_pipe`** : si toutes les entrées de `value` sont de la forme `edsnlp.xxx`
+  (ex. `edsnlp.diabetes|edsnlp.ckd`), chaque pipeline `xxx` de `edsnlp.pipes` est ajouté à la place
+  du matcher, et la colonne `label` indique quel pipeline a produit l'entité ; sinon les valeurs sont
+  combinées en `(?i)(v1|v2|…)`. Mélanger des entrées `edsnlp.xxx` et des regex est refusé à la
+  validation.
 - **Qualificatifs** : chaque nom de `qualifiers` est un composant `edsnlp.pipes` ajouté avec une liste
   de terminaisons étendue (`terminations.termination + ["\n-", "\n\t-"]`), pour que les puces de
   liste bornent la portée d'une négation.
@@ -53,7 +55,9 @@ flowchart LR
    `map_pipeline(nlp)` avec le backend **multiprocessing** et une barre de progression.
 3. Conversion des entités (`ents`) en dictionnaires, avec les qualificatifs et l'attribut de sortie
    (`lexical_variant` par défaut, ou un attribut personnalisé passé via
-   `output_span_attribute_and_dtype`, comme `PA` pour `PaquetAnnees`).
+   `output_span_attribute_and_dtype`, comme `PA` pour `PaquetAnnees`). La fonction
+   `ents_with_context` ajoute à chaque entité un `context` : les 2 phrases avant et après l'entité
+   (phrases découpées par `eds.sentences`), l'entité étant encadrée par `<<<` et `>>>`.
 4. Écriture en Polars via `LenientPolarsWriter`.
 5. Si aucune entité n'est trouvée, un DataFrame vide au bon schéma est construit.
 6. Les entités portant **un** qualificatif vrai sont retirées :
@@ -62,7 +66,7 @@ flowchart LR
    `.unique()`.
 
 Le résultat contient une ligne par entité : `patient_id`, l'identifiant du document, `start`, `end`,
-`label`, les qualificatifs et la colonne de sortie. Les blocs y joignent ensuite leurs dates
+`label`, les qualificatifs, `context` et la colonne de sortie. Les blocs y joignent ensuite leurs dates
 (ex. `RegexConsultation` joint `consultation_start_datetime` / `consultation_end_datetime`,
 `RegexDocuments` joint `document_datetime`).
 

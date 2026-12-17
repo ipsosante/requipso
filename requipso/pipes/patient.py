@@ -12,6 +12,7 @@ from pydantic import Field
 from spacy.tokens import Span
 
 from .base import BlockConfig, OutputType, TableBlock
+from .context import field, fmt_date, lines, period, yes_no
 from .params import MultiStringParam, NoParams, TransformFunc
 from .processors import RegexProcessor
 
@@ -53,6 +54,10 @@ class Age(TableBlock[AgeParams]):
             .round(1)
             .alias(self.name),
             self.start_date_column,
+            context=lines(
+                field("Date de naissance", fmt_date("patient_birth_date")),
+                field("Date de référence", fmt_date("reference_date")),
+            ),
         )
 
 
@@ -88,6 +93,12 @@ class EstVivant(TableBlock[EstVivantParams]):
                 | pl.col("patient_death_date").is_null()
             ).alias(self.name),
             self.start_date_column,
+            context=lines(
+                field(
+                    "Date de décès", fmt_date("patient_death_date").fill_null("aucune")
+                ),
+                field("Date de référence", fmt_date("reference_date")),
+            ),
         )
 
 
@@ -120,7 +131,11 @@ class MedecinTraitant(TableBlock[MedecinTraitantParams]):
         description="Retourne les périodes de MT / MTR du patient (selon paramètres)",
     )
 
-    def transform(self, regular_doctor_history: pl.DataFrame) -> pl.DataFrame:  # type: ignore[override]
+    def transform(  # type: ignore[override]
+        self,
+        regular_doctor_history: pl.DataFrame,
+        health_professional: pl.DataFrame,
+    ) -> pl.DataFrame:
         result = regular_doctor_history.filter(
             pl.col("health_professional_id").is_not_null(),
         )
@@ -131,11 +146,34 @@ class MedecinTraitant(TableBlock[MedecinTraitantParams]):
         if self.params.mtr_only:
             result = result.filter(pl.col("regular_doctor_is_mtr"))
 
-        return result.select(
+        hp = health_professional.select(
+            "health_professional_id",
+            health_professional_name=pl.concat_str(
+                "health_professional_first_name",
+                "health_professional_last_name",
+                separator=" ",
+            ),
+        )
+
+        return result.join(hp, on="health_professional_id", how="left").select(
             "patient_id",
             pl.lit(True).alias(self.name),
             self.start_date_column,
             self.end_date_column,
+            context=lines(
+                field(
+                    "Médecin traitant",
+                    pl.col("health_professional_name").fill_null(
+                        pl.format("id {}", "health_professional_id")
+                    ),
+                ),
+                field("MTR", yes_no("regular_doctor_is_mtr")),
+                field("Externe", yes_no("regular_doctor_is_external")),
+                field(
+                    "Période",
+                    period("regular_doctor_start_date", "regular_doctor_end_date"),
+                ),
+            ),
         )
 
 
@@ -199,22 +237,42 @@ class PaquetAnnees(TableBlock[PaquetAnneesParams]):
             >= pl.col("reference_date"),
         )
 
+        is_cigarette = pl.col("smoking_product") == "cigarette"
+        years = (
+            pl.col("new_smoking_end_date") - pl.col("smoking_start_date")
+        ).dt.total_days() / 365
         smoking = (
-            smoking.filter(pl.col("smoking_product") == "cigarette")
+            smoking.with_columns(
+                pack_years=pl.when(is_cigarette).then(
+                    (pl.col("smoking_cigarettes_per_day") / 20) * years
+                ),
+            )
             .with_columns(
-                pack_years=(
-                    (pl.col("smoking_cigarettes_per_day") / 20)
-                    * (
-                        pl.col("new_smoking_end_date") - pl.col("smoking_start_date")
-                    ).dt.total_days()
-                    / 365
+                line=pl.concat_str(
+                    pl.col("smoking_product").cast(pl.String),
+                    pl.lit(", "),
+                    pl.col("smoking_cigarettes_per_day").cast(pl.String).fill_null("?"),
+                    pl.lit("/j, "),
+                    period("smoking_start_date", "new_smoking_end_date"),
+                    pl.when(is_cigarette)
+                    .then(
+                        pl.format(
+                            " : {}/20 × {} ans = {} PA",
+                            pl.col("smoking_cigarettes_per_day"),
+                            years.round(1),
+                            pl.col("pack_years").round(1),
+                        )
+                    )
+                    .otherwise(pl.lit(" : non compté (pas des cigarettes)")),
                 )
             )
+            .sort("patient_id", "smoking_start_date")
             .group_by("patient_id")
             .agg(
-                pl.sum("pack_years").round(1),
-                pl.min("smoking_start_date"),
-                pl.max("smoking_end_date"),
+                pl.col("pack_years").sum().round(1),
+                pl.col("smoking_start_date").filter(is_cigarette).min(),
+                pl.col("smoking_end_date").filter(is_cigarette).max(),
+                pl.col("line").str.join("\n"),
             )
         )
         smoking = smoking.join(
@@ -224,6 +282,9 @@ class PaquetAnnees(TableBlock[PaquetAnneesParams]):
             pl.col("pack_years").fill_null(0).alias(self.name),
             pl.col("smoking_start_date").alias(self.start_date_column),
             pl.col("smoking_end_date").alias(self.end_date_column),
+            context=pl.col("line").fill_null(
+                "Aucune consommation déclarée avant la date de référence"
+            ),
         )
 
         if not self.params.use_nlp:
@@ -248,7 +309,7 @@ class PaquetAnnees(TableBlock[PaquetAnneesParams]):
         processor = RegexProcessor(
             pattern=None,
             qualifiers=[],
-            pipe="tobacco",
+            pipes=["tobacco"],
         )
         smoking_nlp = (
             processor.process(
@@ -263,6 +324,10 @@ class PaquetAnnees(TableBlock[PaquetAnneesParams]):
                 pl.col("pack_years").alias(self.name),
                 pl.lit(None).alias(self.start_date_column),
                 pl.lit(None).alias(self.end_date_column),
+                context=lines(
+                    pl.lit("Extraction NLP (observation « mode de vie »)"),
+                    pl.col("context"),
+                ),
             )
             .filter(pl.col(self.name).is_not_null())
         )
@@ -310,6 +375,13 @@ class Departement(TableBlock[DepartementParams]):
         return result.select(
             "patient_id",
             pl.col("patient_residence_postal_code").alias(self.name),
+            context=lines(
+                field("Code postal", "patient_residence_postal_code"),
+                field(
+                    "Département",
+                    pl.col("patient_residence_postal_code").str.slice(0, 2),
+                ),
+            ),
         )
 
 
@@ -348,6 +420,7 @@ class CodePostal(TableBlock[CodePostalParams]):
         return result.select(
             "patient_id",
             pl.col("patient_residence_postal_code").alias(self.name),
+            context=field("Code postal", "patient_residence_postal_code"),
         )
 
 
@@ -374,4 +447,5 @@ class Genre(TableBlock[GenreParams]):
         return patient.select(
             "patient_id",
             pl.col("patient_gender_label").alias(self.name),
+            context=field("Genre déclaré", "patient_gender_label"),
         )

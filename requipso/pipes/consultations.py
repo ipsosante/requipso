@@ -9,6 +9,7 @@ import polars as pl
 from pydantic import Field
 
 from .base import BlockConfig, OutputType, TableBlock
+from .context import field, fmt_date, lines
 from .params import NoParams, TransformFunc
 
 # =============================================================================
@@ -114,4 +115,12 @@ class Consultations(TableBlock[ConsultationsParams]):
             "consultation_status_label",
             self.start_date_column,
             self.end_date_column,
+            context=lines(
+                field("Consultation", fmt_date("consultation_start_datetime")),
+                field("Centre", "medical_center_initials"),
+                field("Professionnel", "health_professional_name"),
+                field("Motif", "consultation_motive_label"),
+                field("Catégorie de motif", "consultation_motive_category_label"),
+                field("Statut", "consultation_status_label"),
+            ),
         )

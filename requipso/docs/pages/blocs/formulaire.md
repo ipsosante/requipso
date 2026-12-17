@@ -11,8 +11,9 @@ GAD-7, EPWORTH…). Par défaut, il renvoie le score du **dernier** formulaire r
 
 | Table | Colonnes |
 | --- | --- |
-| `form` | `form_id`, `patient_id`, `form_name`, `form_completed_at` |
-| `form_answer` | `form_id`, `form_answer_label`, `form_answer_value` |
+| `form` | `form_id`, `patient_id`, `health_professional_id`, `form_name`, `form_completed_at` |
+| `form_answer` | `form_id`, `form_answer_id`, `form_answer_label`, `form_answer_value` |
+| `health_professional` | `health_professional_id`, `health_professional_first_name`, `health_professional_last_name` (contexte de relecture uniquement) |
 
 ## Détail du calcul
 
