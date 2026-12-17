@@ -1353,6 +1353,7 @@ Renvoie les **périodes** pendant lesquelles le patient a eu un médecin traitan
 | Table                    | Colonnes                                                                                                                                              |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `regular_doctor_history` | `patient_id`, `health_professional_id`, `regular_doctor_is_external`, `regular_doctor_is_mtr`, `regular_doctor_start_date`, `regular_doctor_end_date` |
+| `health_professional`    | `health_professional_id`, `health_professional_first_name`, `health_professional_last_name` (contexte de relecture uniquement)                        |
 
 ## Détail du calcul
 
@@ -1641,13 +1642,13 @@ Recherche dans les **antécédents** du patient les pathologies correspondant à
 
 ## Données utilisées
 
-| Table                    | Colonnes                                                                                                         | Rôle                                                          |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `concept`                | `concept_id`, `concept_code`, `concept_vocabulary`                                                               | Codes CIM10 (`cim10`) et pathologies ipso (`ipso_pathology`). |
-| `concept_relationship`   | `concept_id_1`, `concept_id_2`                                                                                   | Correspondance CIM10 → pathologie ipso.                       |
-| `patient_condition`      | `patient_id`, `patient_condition_id`, `patient_observation_id`, `condition_concept_id`, `condition_concept_type` | Pathologies reconnues dans les antécédents.                   |
-| `patient_observation`    | `patient_observation_id`, `patient_observation_label`                                                            | Rubrique du dossier où l'antécédent est écrit.                |
-| `patient_condition_date` | `patient_condition_id`, `patient_condition_date`                                                                 | Dates associées à chaque antécédent.                          |
+| Table                    | Colonnes                                                                                                                      | Rôle                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `concept`                | `concept_id`, `concept_code`, `concept_vocabulary`                                                                            | Codes CIM10 (`cim10`) et pathologies ipso (`ipso_pathology`). |
+| `concept_relationship`   | `concept_id_1`, `concept_id_2`                                                                                                | Correspondance CIM10 → pathologie ipso.                       |
+| `patient_condition`      | `patient_id`, `patient_condition_id`, `patient_observation_id`, `condition_concept_id`, `condition_concept_type`, `discarded` | Pathologies reconnues dans les antécédents.                   |
+| `patient_observation`    | `patient_observation_id`, `patient_observation_label`                                                                         | Rubrique du dossier où l'antécédent est écrit.                |
+| `patient_condition_date` | `patient_condition_id`, `patient_condition_date`                                                                              | Dates associées à chaque antécédent.                          |
 
 ## Détail du calcul
 
@@ -1661,7 +1662,7 @@ flowchart LR
 
 1. Les codes CIM10 qui **commencent par** l'un des codes de `value` sont sélectionnés (`E11` trouve `E11`, `E11.9`, …). La recherche respecte les majuscules.
 1. Ils sont traduits en **pathologies ipso** (la terminologie utilisée dans le dossier médical), via la table de correspondance.
-1. Les antécédents des patients correspondant à ces pathologies sont gardés, à condition d'être de type `pathology` et écrits dans les rubriques **antécédents médicaux**, **chirurgicaux** ou **gynécologiques**.
+1. Les antécédents des patients correspondant à ces pathologies sont gardés, à condition d'être de type `pathology` et écrits dans les rubriques **antécédents médicaux**, **chirurgicaux** ou **gynécologiques**, et à condition de ne pas avoir été écartés par le NLP (`discarded` : antécédent nié ou hypothétique).
 1. `x` = le code CIM10 ; `agg_func = COUNT(x)` compte les antécédents trouvés.
 1. `start_date` / `end_date` = plus ancienne / plus récente date associée à l'antécédent (date extraite du texte, ou date de création / modification de la ligne).
 
@@ -1724,18 +1725,18 @@ Recherche dans les **antécédents** du patient les pathologies correspondant à
 
 ## Données utilisées
 
-| Table                    | Colonnes                                                                                                         | Rôle                                                         |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `concept`                | `concept_id`, `concept_code`, `concept_vocabulary`                                                               | Codes CISP2 (`cisp`) et pathologies ipso (`ipso_pathology`). |
-| `concept_relationship`   | `concept_id_1`, `concept_id_2`                                                                                   | Correspondance CISP2 → pathologie ipso.                      |
-| `patient_condition`      | `patient_id`, `patient_condition_id`, `patient_observation_id`, `condition_concept_id`, `condition_concept_type` | Pathologies reconnues dans les antécédents.                  |
-| `patient_observation`    | `patient_observation_id`, `patient_observation_label`                                                            | Rubrique du dossier où l'antécédent est écrit.               |
-| `patient_condition_date` | `patient_condition_id`, `patient_condition_date`                                                                 | Dates associées à chaque antécédent.                         |
+| Table                    | Colonnes                                                                                                                      | Rôle                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `concept`                | `concept_id`, `concept_code`, `concept_vocabulary`                                                                            | Codes CISP2 (`cisp`) et pathologies ipso (`ipso_pathology`). |
+| `concept_relationship`   | `concept_id_1`, `concept_id_2`                                                                                                | Correspondance CISP2 → pathologie ipso.                      |
+| `patient_condition`      | `patient_id`, `patient_condition_id`, `patient_observation_id`, `condition_concept_id`, `condition_concept_type`, `discarded` | Pathologies reconnues dans les antécédents.                  |
+| `patient_observation`    | `patient_observation_id`, `patient_observation_label`                                                                         | Rubrique du dossier où l'antécédent est écrit.               |
+| `patient_condition_date` | `patient_condition_id`, `patient_condition_date`                                                                              | Dates associées à chaque antécédent.                         |
 
 ## Détail du calcul
 
 1. Les codes CISP2 qui **commencent par** l'un des codes de `value` sont sélectionnés (`T9` trouve `T90`, `T93`…). La recherche respecte les majuscules.
-1. Ils sont traduits en pathologies ipso, puis les antécédents correspondants des patients sont gardés (type `pathology`, rubriques antécédents médicaux, chirurgicaux ou gynécologiques).
+1. Ils sont traduits en pathologies ipso, puis les antécédents correspondants des patients sont gardés (type `pathology`, rubriques antécédents médicaux, chirurgicaux ou gynécologiques, hors antécédents écartés par le NLP car niés ou hypothétiques : `discarded`).
 1. `x` = le code CISP2 ; `agg_func = COUNT(x)` compte les antécédents trouvés.
 1. `start_date` / `end_date` = plus ancienne / plus récente date associée à l'antécédent.
 
@@ -1886,14 +1887,14 @@ Le fonctionnement des motifs, des pipelines `edsnlp.xxx` et des qualificatifs es
 
 #### Paramètres communs
 
-| Colonne du Sheet       | Valeur par défaut    | Rôle                                                                                          |
-| ---------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
-| `value`                | vide = pas de filtre | regex / Liste de regex / pipe edsnlp (e.g. 'edsnlp.diabetes') à appliquer. (type `list[str]`) |
-| `agg_func`             | `COUNT(x)`           | Agrégation des événements par patient (colonne `agg_func`).                                   |
-| `post_func`            | `x>=1`               | Transformation finale de la valeur patient (colonne `post_func`).                             |
-| `date_sql`             | —                    | Filtre temporel sur `start_date` / `end_date` / `reference_date`.                             |
-| `reference_date_block` | —                    | Bloc antérieur fournissant une date de référence par patient.                                 |
-| `reference_date_sql`   | —                    | Calcul de la date de référence à partir des dates du bloc référencé.                          |
+| Colonne du Sheet       | Valeur par défaut    | Rôle                                                                                |
+| ---------------------- | -------------------- | ----------------------------------------------------------------------------------- |
+| `value`                | vide = pas de filtre | regex / Liste de regex / pipe(s) edsnlp (e.g. 'edsnlp.diabetes' ou 'edsnlp.diabetes |
+| `agg_func`             | `COUNT(x)`           | Agrégation des événements par patient (colonne `agg_func`).                         |
+| `post_func`            | `x>=1`               | Transformation finale de la valeur patient (colonne `post_func`).                   |
+| `date_sql`             | —                    | Filtre temporel sur `start_date` / `end_date` / `reference_date`.                   |
+| `reference_date_block` | —                    | Bloc antérieur fournissant une date de référence par patient.                       |
+| `reference_date_sql`   | —                    | Calcul de la date de référence à partir des dates du bloc référencé.                |
 
 #### Paramètres spécifiques
 
@@ -2047,10 +2048,11 @@ Renvoie la **réponse principale** (le score final) d'un formulaire rempli par l
 
 ## Données utilisées
 
-| Table         | Colonnes                                                  |
-| ------------- | --------------------------------------------------------- |
-| `form`        | `form_id`, `patient_id`, `form_name`, `form_completed_at` |
-| `form_answer` | `form_id`, `form_answer_label`, `form_answer_value`       |
+| Table                 | Colonnes                                                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `form`                | `form_id`, `patient_id`, `health_professional_id`, `form_name`, `form_completed_at`                                            |
+| `form_answer`         | `form_id`, `form_answer_id`, `form_answer_label`, `form_answer_value`                                                          |
+| `health_professional` | `health_professional_id`, `health_professional_first_name`, `health_professional_last_name` (contexte de relecture uniquement) |
 
 ## Détail du calcul
 
@@ -2222,14 +2224,14 @@ Le fonctionnement des motifs, des pipelines `edsnlp.xxx` et des qualificatifs es
 
 #### Paramètres communs
 
-| Colonne du Sheet       | Valeur par défaut    | Rôle                                                                                          |
-| ---------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
-| `value`                | vide = pas de filtre | regex / Liste de regex / pipe edsnlp (e.g. 'edsnlp.diabetes') à appliquer. (type `list[str]`) |
-| `agg_func`             | `COUNT(x)`           | Agrégation des événements par patient (colonne `agg_func`).                                   |
-| `post_func`            | `x>=1`               | Transformation finale de la valeur patient (colonne `post_func`).                             |
-| `date_sql`             | —                    | Filtre temporel sur `start_date` / `end_date` / `reference_date`.                             |
-| `reference_date_block` | —                    | Bloc antérieur fournissant une date de référence par patient.                                 |
-| `reference_date_sql`   | —                    | Calcul de la date de référence à partir des dates du bloc référencé.                          |
+| Colonne du Sheet       | Valeur par défaut    | Rôle                                                                                |
+| ---------------------- | -------------------- | ----------------------------------------------------------------------------------- |
+| `value`                | vide = pas de filtre | regex / Liste de regex / pipe(s) edsnlp (e.g. 'edsnlp.diabetes' ou 'edsnlp.diabetes |
+| `agg_func`             | `COUNT(x)`           | Agrégation des événements par patient (colonne `agg_func`).                         |
+| `post_func`            | `x>=1`               | Transformation finale de la valeur patient (colonne `post_func`).                   |
+| `date_sql`             | —                    | Filtre temporel sur `start_date` / `end_date` / `reference_date`.                   |
+| `reference_date_block` | —                    | Bloc antérieur fournissant une date de référence par patient.                       |
+| `reference_date_sql`   | —                    | Calcul de la date de référence à partir des dates du bloc référencé.                |
 
 #### Paramètres spécifiques
 
@@ -2305,14 +2307,14 @@ Types présents dans `document_type` (à recopier tels quels, accents compris) :
 
 #### Paramètres communs
 
-| Colonne du Sheet       | Valeur par défaut    | Rôle                                                                                          |
-| ---------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
-| `value`                | vide = pas de filtre | regex / Liste de regex / pipe edsnlp (e.g. 'edsnlp.diabetes') à appliquer. (type `list[str]`) |
-| `agg_func`             | `COUNT(x)`           | Agrégation des événements par patient (colonne `agg_func`).                                   |
-| `post_func`            | `x>=1`               | Transformation finale de la valeur patient (colonne `post_func`).                             |
-| `date_sql`             | —                    | Filtre temporel sur `start_date` / `end_date` / `reference_date`.                             |
-| `reference_date_block` | —                    | Bloc antérieur fournissant une date de référence par patient.                                 |
-| `reference_date_sql`   | —                    | Calcul de la date de référence à partir des dates du bloc référencé.                          |
+| Colonne du Sheet       | Valeur par défaut    | Rôle                                                                                |
+| ---------------------- | -------------------- | ----------------------------------------------------------------------------------- |
+| `value`                | vide = pas de filtre | regex / Liste de regex / pipe(s) edsnlp (e.g. 'edsnlp.diabetes' ou 'edsnlp.diabetes |
+| `agg_func`             | `COUNT(x)`           | Agrégation des événements par patient (colonne `agg_func`).                         |
+| `post_func`            | `x>=1`               | Transformation finale de la valeur patient (colonne `post_func`).                   |
+| `date_sql`             | —                    | Filtre temporel sur `start_date` / `end_date` / `reference_date`.                   |
+| `reference_date_block` | —                    | Bloc antérieur fournissant une date de référence par patient.                       |
+| `reference_date_sql`   | —                    | Calcul de la date de référence à partir des dates du bloc référencé.                |
 
 #### Paramètres spécifiques
 
@@ -2401,14 +2403,14 @@ Rubriques disponibles pour `patient_observation_label` :
 
 #### Paramètres communs
 
-| Colonne du Sheet       | Valeur par défaut    | Rôle                                                                                          |
-| ---------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
-| `value`                | vide = pas de filtre | regex / Liste de regex / pipe edsnlp (e.g. 'edsnlp.diabetes') à appliquer. (type `list[str]`) |
-| `agg_func`             | `COUNT(x)`           | Agrégation des événements par patient (colonne `agg_func`).                                   |
-| `post_func`            | `x>=1`               | Transformation finale de la valeur patient (colonne `post_func`).                             |
-| `date_sql`             | —                    | Filtre temporel sur `start_date` / `end_date` / `reference_date`.                             |
-| `reference_date_block` | —                    | Bloc antérieur fournissant une date de référence par patient.                                 |
-| `reference_date_sql`   | —                    | Calcul de la date de référence à partir des dates du bloc référencé.                          |
+| Colonne du Sheet       | Valeur par défaut    | Rôle                                                                                |
+| ---------------------- | -------------------- | ----------------------------------------------------------------------------------- |
+| `value`                | vide = pas de filtre | regex / Liste de regex / pipe(s) edsnlp (e.g. 'edsnlp.diabetes' ou 'edsnlp.diabetes |
+| `agg_func`             | `COUNT(x)`           | Agrégation des événements par patient (colonne `agg_func`).                         |
+| `post_func`            | `x>=1`               | Transformation finale de la valeur patient (colonne `post_func`).                   |
+| `date_sql`             | —                    | Filtre temporel sur `start_date` / `end_date` / `reference_date`.                   |
+| `reference_date_block` | —                    | Bloc antérieur fournissant une date de référence par patient.                       |
+| `reference_date_sql`   | —                    | Calcul de la date de référence à partir des dates du bloc référencé.                |
 
 #### Paramètres spécifiques
 
@@ -2568,12 +2570,14 @@ data.get_table("consultation")
 ```
 data.all_results["adultes"]["post"]    # une ligne par patient : patient_id, adultes
 data.all_results["adultes"]["dates"]   # une ligne par événement : patient_id, adultes, start_date, end_date
+data.all_results["adultes"]["events"]  # une ligne par événement : patient_id, adultes, [start_date, end_date], context, produces_value
 ```
 
-| Clé       | Contenu                                                                                                                                                | Présent                          |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
-| `"post"`  | Valeur finale par patient, après agrégation et `post_func`. Pour un `CombinedBlock`, contient aussi les colonnes des sous-blocs.                       | Toujours                         |
-| `"dates"` | Événements datés retenus après `date_sql` (dates converties en `pl.Date`). Dans le pipeline d'inclusion, restreint aux patients ayant franchi l'étape. | Seulement si le bloc a des dates |
+| Clé        | Contenu                                                                                                                                                                                                                                                                                                    | Présent                          |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `"post"`   | Valeur finale par patient, après agrégation et `post_func`. Pour un `CombinedBlock`, contient aussi les colonnes des sous-blocs.                                                                                                                                                                           | Toujours                         |
+| `"dates"`  | Événements datés retenus après `date_sql` (dates converties en `pl.Date`). Dans le pipeline d'inclusion, restreint aux patients ayant franchi l'étape.                                                                                                                                                     | Seulement si le bloc a des dates |
+| `"events"` | Événements retenus après `date_sql`, avant agrégation, avec leur `context` (texte destiné à la relecture humaine) et `produces_value`. Couvre tous les patients d'entrée du bloc. Voir [Contexte de relecture](https://ipsosante.github.io/requipso/main/technique/blocs-internes/#contexte-de-relecture). | Blocs `TableBlock` uniquement    |
 
 `data.reset()` vide `all_results` ; l'application l'appelle avant chaque nouveau calcul d'inclusion.
 
@@ -2715,6 +2719,7 @@ sequenceDiagram
     opt agg_func
         B->>B: group_by(patient_id).agg(agg_func(x))
     end
+    B->>D: all_results[name]["events"] = événements + context + produces_value
     B->>B: jointure gauche avec tous les patients d'entrée
     opt post_func
         B->>B: post_func(x)
@@ -2733,6 +2738,23 @@ Points importants :
 1. **L'agrégation** n'a lieu que si `agg_func` est défini : `group_by("patient_id").agg(agg_func(pl.col(name)))`.
 1. **La jointure gauche** sur la liste des patients d'entrée (ou tous les patients) garantit une ligne par patient ; les patients sans ligne ont `null`.
 1. **`post_func`** est appliqué colonne entière, nulls compris.
+
+## Contexte de relecture
+
+Pour la relecture par des annotateurs, chaque bloc renvoie une colonne `context` : un court texte multi-ligne qui montre la donnée source derrière `x` (date de naissance pour `Age`, extrait de texte pour les blocs regex, posologie pour les prescriptions…). `execute` la range, avec les événements retenus après `date_sql`, dans `all_results[name]["events"]` :
+
+| Colonne                  | Contenu                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `patient_id`, `name`     | Le patient et la valeur `x` de l'événement (avant agrégation).                                                                                                                                                                                                                                                                                                           |
+| `start_date`, `end_date` | Si le bloc est daté.                                                                                                                                                                                                                                                                                                                                                     |
+| `context`                | Texte de relecture, `null` si le bloc n'en fournit pas.                                                                                                                                                                                                                                                                                                                  |
+| `produces_value`         | Vrai pour les événements à l'origine de la valeur du patient : le premier / dernier événement (ordre des dates) pour `FIRST(x)` / `LAST(x)` ; les événements égaux à la valeur agrégée pour les autres agrégations qui choisissent un événement (`MAX(x)`, `MIN(x)`…, ex-aequo compris) ; sinon (`COUNT(x)`, `SUM(x)`, pas d'`agg_func`) tous les événements du patient. |
+
+`context` n'est pas recopié dans `post`. Les helpers de `requipso/pipes/context.py` construisent ce texte : `field("Libellé", col)` donne une ligne `Libellé : valeur` (ou rien si la valeur est nulle), `lines(...)` les assemble, `period`, `fmt_date` et `yes_no` formatent dates et booléens, et `highlight` / `highlight_expr` extraient les 2 phrases autour d'une position de texte en encadrant le passage par `<<<` et `>>>`. `merge_contexts` déduplique comme `unique()` en concaténant les contextes fusionnés (utilisé par `CIM10` / `CISP2` pour ne pas changer leur `COUNT(x)`).
+
+Les blocs composites (`CombinedBlock`, `Score`, `Negation`) n'ont pas d'`events` : on relit ceux de leurs sous-blocs.
+
+Ces contextes contiennent du texte médical des patients : ils suivent les mêmes règles que les exports RED (pas de sortie de l'environnement). Ils sont construits à partir des colonnes pseudonymisées, jamais des colonnes `_ident`.
 
 ## Résolution de la date de référence
 
@@ -2909,14 +2931,14 @@ Les valeurs ne sont **pas échappées** : ce sont des expressions régulières (
 
 ## Validateurs spécifiques
 
-| Classe                          | Validateur                        | Effet                                                                           |
-| ------------------------------- | --------------------------------- | ------------------------------------------------------------------------------- |
-| `MultiStringParam`              | `parse_pipe_separated`            | \`"a                                                                            |
-| `ALDParams`                     | `pad_with_zeros`                  | `8` → `08`, `6.1` → `06.1`.                                                     |
-| `RegexParams`                   | `check_if_value_is_edsnlp_pipe`   | Si une seule valeur `edsnlp.xxx`, vérifie que `xxx` existe dans `edsnlp.pipes`. |
-| `RegexPatientObservationParams` | `parse_patient_observation_label` | Une chaîne seule → liste.                                                       |
-| `RegexDocumentsParams`          | `parse_document_types`            | \`"a                                                                            |
-| `CategoryParam`                 | `validate_choice`                 | `value` doit être dans `allowed`.                                               |
+| Classe                          | Validateur                        | Effet                                                                                                                                                |
+| ------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MultiStringParam`              | `parse_pipe_separated`            | \`"a                                                                                                                                                 |
+| `ALDParams`                     | `pad_with_zeros`                  | `8` → `08`, `6.1` → `06.1`.                                                                                                                          |
+| `RegexParams`                   | `check_if_value_is_edsnlp_pipe`   | Pour chaque valeur `edsnlp.xxx`, vérifie que `xxx` existe dans `edsnlp.pipes` ; refuse un mélange de pipes edsnlp et de regex ; retire les doublons. |
+| `RegexPatientObservationParams` | `parse_patient_observation_label` | Une chaîne seule → liste.                                                                                                                            |
+| `RegexDocumentsParams`          | `parse_document_types`            | \`"a                                                                                                                                                 |
+| `CategoryParam`                 | `validate_choice`                 | `value` doit être dans `allowed`.                                                                                                                    |
 
 # Chargement du Google Sheet
 
@@ -3175,9 +3197,9 @@ L'onglet `🔒 Results` doit exister dans la feuille (il est fourni par le templ
 class RegexConsultation(TableBlock[RegexConsultationParams]):
     def __init__(self, params, name=None):
         super().__init__(name=name, params=params)
-        p = params.get_regex_and_pipe()          # {"pattern": ..., "pipe": ...}
+        p = params.get_regex_and_pipe()          # {"pattern": ..., "pipes": ...}
         self.processor = RegexProcessor(
-            pattern=p["pattern"], qualifiers=params.qualifiers, pipe=p["pipe"]
+            pattern=p["pattern"], qualifiers=params.qualifiers, pipes=p["pipes"]
         )
 
     def transform(self, consultation):
@@ -3195,14 +3217,14 @@ flowchart LR
     blank["edsnlp.blank('eds')"] --> sent["eds.sentences()"]
     sent --> norm["eds.normalizer()"]
     norm --> match{"pipe ?"}
-    match -->|"oui"| pipe["eds.nom_du_pipe()"]
+    match -->|"oui"| pipe["eds.pipe_1(), eds.pipe_2(), ..."]
     match -->|"non"| matcher["eds.matcher(regex, attr='NORM')"]
     pipe --> quals["qualificatifs<br/>eds.negation, eds.hypothesis, ..."]
     matcher --> quals
 ```
 
 - **`eds.normalizer`** produit l'attribut `NORM` (minuscules, sans accents, guillemets et espaces normalisés). Le `matcher` regex travaille sur `NORM` : un motif accentué ne correspond jamais.
-- **`get_regex_and_pipe`** : si `value` contient une seule entrée `edsnlp.xxx`, le pipeline `xxx` de `edsnlp.pipes` est ajouté à la place du matcher ; sinon les valeurs sont combinées en `(?i)(v1|v2|…)`.
+- **`get_regex_and_pipe`** : si toutes les entrées de `value` sont de la forme `edsnlp.xxx` (ex. `edsnlp.diabetes|edsnlp.ckd`), chaque pipeline `xxx` de `edsnlp.pipes` est ajouté à la place du matcher, et la colonne `label` indique quel pipeline a produit l'entité ; sinon les valeurs sont combinées en `(?i)(v1|v2|…)`. Mélanger des entrées `edsnlp.xxx` et des regex est refusé à la validation.
 - **Qualificatifs** : chaque nom de `qualifiers` est un composant `edsnlp.pipes` ajouté avec une liste de terminaisons étendue (`terminations.termination + ["\n-", "\n\t-"]`), pour que les puces de liste bornent la portée d'une négation.
 
 Effet de bord
@@ -3213,13 +3235,13 @@ Effet de bord
 
 1. Copie `id_column` et `text_column` dans `note_id` / `note_text` (format OMOP attendu par edsnlp).
 1. `edsnlp.data.from_polars(df, converter="omop", doc_attributes=["patient_id"])`, puis `map_pipeline(nlp)` avec le backend **multiprocessing** et une barre de progression.
-1. Conversion des entités (`ents`) en dictionnaires, avec les qualificatifs et l'attribut de sortie (`lexical_variant` par défaut, ou un attribut personnalisé passé via `output_span_attribute_and_dtype`, comme `PA` pour `PaquetAnnees`).
+1. Conversion des entités (`ents`) en dictionnaires, avec les qualificatifs et l'attribut de sortie (`lexical_variant` par défaut, ou un attribut personnalisé passé via `output_span_attribute_and_dtype`, comme `PA` pour `PaquetAnnees`). La fonction `ents_with_context` ajoute à chaque entité un `context` : les 2 phrases avant et après l'entité (phrases découpées par `eds.sentences`), l'entité étant encadrée par `<<<` et `>>>`.
 1. Écriture en Polars via `LenientPolarsWriter`.
 1. Si aucune entité n'est trouvée, un DataFrame vide au bon schéma est construit.
 1. Les entités portant **un** qualificatif vrai sont retirées : `ents.filter(~pl.any_horizontal(*qualifiers))`.
 1. `note_id` est recopié dans `id_column`, l'attribut de sortie dans `output_column_name`, puis `.unique()`.
 
-Le résultat contient une ligne par entité : `patient_id`, l'identifiant du document, `start`, `end`, `label`, les qualificatifs et la colonne de sortie. Les blocs y joignent ensuite leurs dates (ex. `RegexConsultation` joint `consultation_start_datetime` / `consultation_end_datetime`, `RegexDocuments` joint `document_datetime`).
+Le résultat contient une ligne par entité : `patient_id`, l'identifiant du document, `start`, `end`, `label`, les qualificatifs, `context` et la colonne de sortie. Les blocs y joignent ensuite leurs dates (ex. `RegexConsultation` joint `consultation_start_datetime` / `consultation_end_datetime`, `RegexDocuments` joint `document_datetime`).
 
 ## `LenientPolarsWriter`
 
@@ -3306,13 +3328,14 @@ class Acte(TableBlock[ActeParams]):
 
 Le contrat de `transform` :
 
-| Règle                                                                                 | Pourquoi                                                                                  |
-| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Les **noms des arguments** sont des noms de tables RED (`act`, `consultation`).       | `execute` charge les tables d'après la signature et les filtre sur les patients d'entrée. |
-| Renvoyer `patient_id` et une colonne **`self.name`** (la valeur `x`).                 | Agrégation, `post_func` et résultats travaillent sur cette colonne.                       |
-| Renvoyer les colonnes de `config.date_column`.                                        | `execute` les copie dans `start_date` / `end_date`.                                       |
-| Ne pas agréger, ne pas filtrer sur les dates, ne pas rajouter les patients manquants. | C'est le rôle de `execute`, piloté par `agg_func`, `date_sql` et la jointure finale.      |
-| Utiliser `self.reference_date` si le calcul dépend de la date de référence.           | Il est résolu avant l'appel (voir `Age`).                                                 |
+| Règle                                                                                            | Pourquoi                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Les **noms des arguments** sont des noms de tables RED (`act`, `consultation`).                  | `execute` charge les tables d'après la signature et les filtre sur les patients d'entrée.                                                                                                             |
+| Renvoyer `patient_id` et une colonne **`self.name`** (la valeur `x`).                            | Agrégation, `post_func` et résultats travaillent sur cette colonne.                                                                                                                                   |
+| Renvoyer les colonnes de `config.date_column`.                                                   | `execute` les copie dans `start_date` / `end_date`.                                                                                                                                                   |
+| Renvoyer une colonne `context` (texte de relecture, construit avec `requipso/pipes/context.py`). | `execute` la range dans `all_results[name]["events"]` pour les annotateurs (voir [Contexte de relecture](https://ipsosante.github.io/requipso/main/technique/blocs-internes/#contexte-de-relecture)). |
+| Ne pas agréger, ne pas filtrer sur les dates, ne pas rajouter les patients manquants.            | C'est le rôle de `execute`, piloté par `agg_func`, `date_sql` et la jointure finale.                                                                                                                  |
+| Utiliser `self.reference_date` si le calcul dépend de la date de référence.                      | Il est résolu avant l'appel (voir `Age`).                                                                                                                                                             |
 
 Si le bloc a besoin d'un traitement NLP, composez un [`RegexProcessor`](https://ipsosante.github.io/requipso/main/technique/nlp/index.md) dans `__init__`.
 
@@ -3337,6 +3360,7 @@ block.execute(data, reference_date=datetime.datetime(2024, 12, 31))
 
 data.all_results["frottis"]["post"]    # une ligne par patient
 data.all_results["frottis"]["dates"]   # les actes retenus
+data.all_results["frottis"]["events"]  # les actes retenus, avec leur context
 ```
 
 ## 6. Mettre à jour les onglets de référence du Sheet

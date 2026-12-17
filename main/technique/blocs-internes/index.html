@@ -2168,6 +2168,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="https://ipsosante.github.io/requipso/main/technique/blocs-internes/#contexte-de-relecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contexte de relecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="https://ipsosante.github.io/requipso/main/technique/blocs-internes/#resolution-de-la-date-de-reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2500,6 +2511,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="https://ipsosante.github.io/requipso/main/technique/blocs-internes/#contexte-de-relecture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Contexte de relecture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="https://ipsosante.github.io/requipso/main/technique/blocs-internes/#resolution-de-la-date-de-reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2668,6 +2690,7 @@
     opt agg_func
         B-&gt;&gt;B: group_by(patient_id).agg(agg_func(x))
     end
+    B-&gt;&gt;D: all_results[name]["events"] = événements + context + produces_value
     B-&gt;&gt;B: jointure gauche avec tous les patients d'entrée
     opt post_func
         B-&gt;&gt;B: post_func(x)
@@ -2692,6 +2715,48 @@
    par patient ; les patients sans ligne ont <code>null</code>.</li>
 <li><strong><code>post_func</code></strong> est appliqué colonne entière, nulls compris.</li>
 </ol>
+<h2 id="contexte-de-relecture">Contexte de relecture<a class="headerlink" href="https://ipsosante.github.io/requipso/main/technique/blocs-internes/#contexte-de-relecture" title="Permanent link">&para;</a></h2>
+<p>Pour la relecture par des annotateurs, chaque bloc renvoie une colonne <code>context</code> : un court texte
+multi-ligne qui montre la donnée source derrière <code>x</code> (date de naissance pour <code>Age</code>, extrait de texte
+pour les blocs regex, posologie pour les prescriptions…). <code>execute</code> la range, avec les événements
+retenus après <code>date_sql</code>, dans <code>all_results[name]["events"]</code> :</p>
+<table>
+<thead>
+<tr>
+<th>Colonne</th>
+<th>Contenu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>patient_id</code>, <code>name</code></td>
+<td>Le patient et la valeur <code>x</code> de l'événement (avant agrégation).</td>
+</tr>
+<tr>
+<td><code>start_date</code>, <code>end_date</code></td>
+<td>Si le bloc est daté.</td>
+</tr>
+<tr>
+<td><code>context</code></td>
+<td>Texte de relecture, <code>null</code> si le bloc n'en fournit pas.</td>
+</tr>
+<tr>
+<td><code>produces_value</code></td>
+<td>Vrai pour les événements à l'origine de la valeur du patient : le premier / dernier événement (ordre des dates) pour <code>FIRST(x)</code> / <code>LAST(x)</code> ; les événements égaux à la valeur agrégée pour les autres agrégations qui choisissent un événement (<code>MAX(x)</code>, <code>MIN(x)</code>…, ex-aequo compris) ; sinon (<code>COUNT(x)</code>, <code>SUM(x)</code>, pas d'<code>agg_func</code>) tous les événements du patient.</td>
+</tr>
+</tbody>
+</table>
+<p><code>context</code> n'est pas recopié dans <code>post</code>. Les helpers de <code>requipso/pipes/context.py</code> construisent ce
+texte : <code>field("Libellé", col)</code> donne une ligne <code>Libellé : valeur</code> (ou rien si la valeur est nulle),
+<code>lines(...)</code> les assemble, <code>period</code>, <code>fmt_date</code> et <code>yes_no</code> formatent dates et booléens, et
+<code>highlight</code> / <code>highlight_expr</code> extraient les 2 phrases autour d'une position de texte en encadrant le
+passage par <code>&lt;&lt;&lt;</code> et <code>&gt;&gt;&gt;</code>. <code>merge_contexts</code> déduplique comme <code>unique()</code> en concaténant les contextes
+fusionnés (utilisé par <code>CIM10</code> / <code>CISP2</code> pour ne pas changer leur <code>COUNT(x)</code>).</p>
+<p>Les blocs composites (<code>CombinedBlock</code>, <code>Score</code>, <code>Negation</code>) n'ont pas d'<code>events</code> : on relit ceux de
+leurs sous-blocs.</p>
+<p>Ces contextes contiennent du texte médical des patients : ils suivent les mêmes règles que les
+exports RED (pas de sortie de l'environnement). Ils sont construits à partir des colonnes
+pseudonymisées, jamais des colonnes <code>_ident</code>.</p>
 <h2 id="resolution-de-la-date-de-reference">Résolution de la date de référence<a class="headerlink" href="https://ipsosante.github.io/requipso/main/technique/blocs-internes/#resolution-de-la-date-de-reference" title="Permanent link">&para;</a></h2>
 <p><code>set_reference_date</code> fixe <code>self.reference_date</code>, un DataFrame <code>(patient_id, reference_date)</code> :</p>
 <pre class="mermaid"><code>flowchart TD

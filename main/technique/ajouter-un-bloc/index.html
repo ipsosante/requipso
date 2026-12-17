@@ -2660,6 +2660,10 @@ défauts adaptés au cas « au moins un événement » de l'onglet <code>Inclusi
 <td><code>execute</code> les copie dans <code>start_date</code> / <code>end_date</code>.</td>
 </tr>
 <tr>
+<td>Renvoyer une colonne <code>context</code> (texte de relecture, construit avec <code>requipso/pipes/context.py</code>).</td>
+<td><code>execute</code> la range dans <code>all_results[name]["events"]</code> pour les annotateurs (voir <a href="https://ipsosante.github.io/requipso/main/technique/blocs-internes/#contexte-de-relecture">Contexte de relecture</a>).</td>
+</tr>
+<tr>
 <td>Ne pas agréger, ne pas filtrer sur les dates, ne pas rajouter les patients manquants.</td>
 <td>C'est le rôle de <code>execute</code>, piloté par <code>agg_func</code>, <code>date_sql</code> et la jointure finale.</td>
 </tr>
@@ -2686,6 +2690,7 @@ silence par le registre) : importez-le directement pour voir l'erreur.</p>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="https://ipsosante.github.io/requipso/main/technique/ajouter-un-bloc/#__codelineno-3-8"></a>
 <a id="__codelineno-3-9" name="__codelineno-3-9" href="https://ipsosante.github.io/requipso/main/technique/ajouter-un-bloc/#__codelineno-3-9"></a><span class="n">data</span><span class="o">.</span><span class="n">all_results</span><span class="p">[</span><span class="s2">&quot;frottis&quot;</span><span class="p">][</span><span class="s2">&quot;post&quot;</span><span class="p">]</span>    <span class="c1"># une ligne par patient</span>
 <a id="__codelineno-3-10" name="__codelineno-3-10" href="https://ipsosante.github.io/requipso/main/technique/ajouter-un-bloc/#__codelineno-3-10"></a><span class="n">data</span><span class="o">.</span><span class="n">all_results</span><span class="p">[</span><span class="s2">&quot;frottis&quot;</span><span class="p">][</span><span class="s2">&quot;dates&quot;</span><span class="p">]</span>   <span class="c1"># les actes retenus</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="https://ipsosante.github.io/requipso/main/technique/ajouter-un-bloc/#__codelineno-3-11"></a><span class="n">data</span><span class="o">.</span><span class="n">all_results</span><span class="p">[</span><span class="s2">&quot;frottis&quot;</span><span class="p">][</span><span class="s2">&quot;events&quot;</span><span class="p">]</span>  <span class="c1"># les actes retenus, avec leur context</span>
 </code></pre></div>
 <h2 id="6-mettre-a-jour-les-onglets-de-reference-du-sheet">6. Mettre à jour les onglets de référence du Sheet<a class="headerlink" href="https://ipsosante.github.io/requipso/main/technique/ajouter-un-bloc/#6-mettre-a-jour-les-onglets-de-reference-du-sheet" title="Permanent link">&para;</a></h2>
 <p>Les onglets <code>🔒 Blocks</code> et <code>🔒 Definitions</code> du template sont générés depuis le code :</p>

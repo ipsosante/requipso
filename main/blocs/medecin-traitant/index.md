@@ -19,6 +19,7 @@ Renvoie les **périodes** pendant lesquelles le patient a eu un médecin traitan
 | Table                    | Colonnes                                                                                                                                              |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `regular_doctor_history` | `patient_id`, `health_professional_id`, `regular_doctor_is_external`, `regular_doctor_is_mtr`, `regular_doctor_start_date`, `regular_doctor_end_date` |
+| `health_professional`    | `health_professional_id`, `health_professional_first_name`, `health_professional_last_name` (contexte de relecture uniquement)                        |
 
 ## Détail du calcul
 

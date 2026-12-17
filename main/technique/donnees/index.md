@@ -49,12 +49,14 @@ data.get_table("consultation")
 ```
 data.all_results["adultes"]["post"]    # une ligne par patient : patient_id, adultes
 data.all_results["adultes"]["dates"]   # une ligne par événement : patient_id, adultes, start_date, end_date
+data.all_results["adultes"]["events"]  # une ligne par événement : patient_id, adultes, [start_date, end_date], context, produces_value
 ```
 
-| Clé       | Contenu                                                                                                                                                | Présent                          |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
-| `"post"`  | Valeur finale par patient, après agrégation et `post_func`. Pour un `CombinedBlock`, contient aussi les colonnes des sous-blocs.                       | Toujours                         |
-| `"dates"` | Événements datés retenus après `date_sql` (dates converties en `pl.Date`). Dans le pipeline d'inclusion, restreint aux patients ayant franchi l'étape. | Seulement si le bloc a des dates |
+| Clé        | Contenu                                                                                                                                                                                                                                                                                                    | Présent                          |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| `"post"`   | Valeur finale par patient, après agrégation et `post_func`. Pour un `CombinedBlock`, contient aussi les colonnes des sous-blocs.                                                                                                                                                                           | Toujours                         |
+| `"dates"`  | Événements datés retenus après `date_sql` (dates converties en `pl.Date`). Dans le pipeline d'inclusion, restreint aux patients ayant franchi l'étape.                                                                                                                                                     | Seulement si le bloc a des dates |
+| `"events"` | Événements retenus après `date_sql`, avant agrégation, avec leur `context` (texte destiné à la relecture humaine) et `produces_value`. Couvre tous les patients d'entrée du bloc. Voir [Contexte de relecture](https://ipsosante.github.io/requipso/main/technique/blocs-internes/#contexte-de-relecture). | Blocs `TableBlock` uniquement    |
 
 `data.reset()` vide `all_results` ; l'application l'appelle avant chaque nouveau calcul d'inclusion.
 

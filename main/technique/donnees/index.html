@@ -2656,6 +2656,7 @@ possibles des énumérations et des statistiques de remplissage, est disponible 
 <p><code>data.all_results</code> est un <code>defaultdict(dict)</code> indexé par nom de bloc :</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="https://ipsosante.github.io/requipso/main/technique/donnees/#__codelineno-1-1"></a><span class="n">data</span><span class="o">.</span><span class="n">all_results</span><span class="p">[</span><span class="s2">&quot;adultes&quot;</span><span class="p">][</span><span class="s2">&quot;post&quot;</span><span class="p">]</span>    <span class="c1"># une ligne par patient : patient_id, adultes</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="https://ipsosante.github.io/requipso/main/technique/donnees/#__codelineno-1-2"></a><span class="n">data</span><span class="o">.</span><span class="n">all_results</span><span class="p">[</span><span class="s2">&quot;adultes&quot;</span><span class="p">][</span><span class="s2">&quot;dates&quot;</span><span class="p">]</span>   <span class="c1"># une ligne par événement : patient_id, adultes, start_date, end_date</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="https://ipsosante.github.io/requipso/main/technique/donnees/#__codelineno-1-3"></a><span class="n">data</span><span class="o">.</span><span class="n">all_results</span><span class="p">[</span><span class="s2">&quot;adultes&quot;</span><span class="p">][</span><span class="s2">&quot;events&quot;</span><span class="p">]</span>  <span class="c1"># une ligne par événement : patient_id, adultes, [start_date, end_date], context, produces_value</span>
 </code></pre></div>
 <table>
 <thead>
@@ -2675,6 +2676,11 @@ possibles des énumérations et des statistiques de remplissage, est disponible 
 <td><code>"dates"</code></td>
 <td>Événements datés retenus après <code>date_sql</code> (dates converties en <code>pl.Date</code>). Dans le pipeline d'inclusion, restreint aux patients ayant franchi l'étape.</td>
 <td>Seulement si le bloc a des dates</td>
+</tr>
+<tr>
+<td><code>"events"</code></td>
+<td>Événements retenus après <code>date_sql</code>, avant agrégation, avec leur <code>context</code> (texte destiné à la relecture humaine) et <code>produces_value</code>. Couvre tous les patients d'entrée du bloc. Voir <a href="https://ipsosante.github.io/requipso/main/technique/blocs-internes/#contexte-de-relecture">Contexte de relecture</a>.</td>
+<td>Blocs <code>TableBlock</code> uniquement</td>
 </tr>
 </tbody>
 </table>

@@ -2646,7 +2646,7 @@ défaut, il garde les patients ayant au moins un de ces antécédents.</p>
 </tr>
 <tr>
 <td><code>patient_condition</code></td>
-<td><code>patient_id</code>, <code>patient_condition_id</code>, <code>patient_observation_id</code>, <code>condition_concept_id</code>, <code>condition_concept_type</code></td>
+<td><code>patient_id</code>, <code>patient_condition_id</code>, <code>patient_observation_id</code>, <code>condition_concept_id</code>, <code>condition_concept_type</code>, <code>discarded</code></td>
 <td>Pathologies reconnues dans les antécédents.</td>
 </tr>
 <tr>
@@ -2674,7 +2674,8 @@ défaut, il garde les patients ayant au moins un de ces antécédents.</p>
    la table de correspondance.</li>
 <li>Les antécédents des patients correspondant à ces pathologies sont gardés, à condition d'être de
    type <code>pathology</code> et écrits dans les rubriques <strong>antécédents médicaux</strong>, <strong>chirurgicaux</strong> ou
-   <strong>gynécologiques</strong>.</li>
+   <strong>gynécologiques</strong>, et à condition de ne pas avoir été écartés par le NLP
+   (<code>discarded</code> : antécédent nié ou hypothétique).</li>
 <li><code>x</code> = le code CIM10 ; <code>agg_func = COUNT(x)</code> compte les antécédents trouvés.</li>
 <li><code>start_date</code> / <code>end_date</code> = plus ancienne / plus récente date associée à l'antécédent (date
    extraite du texte, ou date de création / modification de la ligne).</li>

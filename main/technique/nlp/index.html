@@ -2511,9 +2511,9 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="https://ipsosante.github.io/requipso/main/technique/nlp/#__codelineno-0-1"></a><span class="k">class</span><span class="w"> </span><span class="nc">RegexConsultation</span><span class="p">(</span><span class="n">TableBlock</span><span class="p">[</span><span class="n">RegexConsultationParams</span><span class="p">]):</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="https://ipsosante.github.io/requipso/main/technique/nlp/#__codelineno-0-2"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="https://ipsosante.github.io/requipso/main/technique/nlp/#__codelineno-0-3"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">)</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="https://ipsosante.github.io/requipso/main/technique/nlp/#__codelineno-0-4"></a>        <span class="n">p</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="n">get_regex_and_pipe</span><span class="p">()</span>          <span class="c1"># {&quot;pattern&quot;: ..., &quot;pipe&quot;: ...}</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="https://ipsosante.github.io/requipso/main/technique/nlp/#__codelineno-0-4"></a>        <span class="n">p</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="n">get_regex_and_pipe</span><span class="p">()</span>          <span class="c1"># {&quot;pattern&quot;: ..., &quot;pipes&quot;: ...}</span>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="https://ipsosante.github.io/requipso/main/technique/nlp/#__codelineno-0-5"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">processor</span> <span class="o">=</span> <span class="n">RegexProcessor</span><span class="p">(</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="https://ipsosante.github.io/requipso/main/technique/nlp/#__codelineno-0-6"></a>            <span class="n">pattern</span><span class="o">=</span><span class="n">p</span><span class="p">[</span><span class="s2">&quot;pattern&quot;</span><span class="p">],</span> <span class="n">qualifiers</span><span class="o">=</span><span class="n">params</span><span class="o">.</span><span class="n">qualifiers</span><span class="p">,</span> <span class="n">pipe</span><span class="o">=</span><span class="n">p</span><span class="p">[</span><span class="s2">&quot;pipe&quot;</span><span class="p">]</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="https://ipsosante.github.io/requipso/main/technique/nlp/#__codelineno-0-6"></a>            <span class="n">pattern</span><span class="o">=</span><span class="n">p</span><span class="p">[</span><span class="s2">&quot;pattern&quot;</span><span class="p">],</span> <span class="n">qualifiers</span><span class="o">=</span><span class="n">params</span><span class="o">.</span><span class="n">qualifiers</span><span class="p">,</span> <span class="n">pipes</span><span class="o">=</span><span class="n">p</span><span class="p">[</span><span class="s2">&quot;pipes&quot;</span><span class="p">]</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="https://ipsosante.github.io/requipso/main/technique/nlp/#__codelineno-0-7"></a>        <span class="p">)</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="https://ipsosante.github.io/requipso/main/technique/nlp/#__codelineno-0-8"></a>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="https://ipsosante.github.io/requipso/main/technique/nlp/#__codelineno-0-9"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">transform</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">consultation</span><span class="p">):</span>
@@ -2528,16 +2528,18 @@
     blank["edsnlp.blank('eds')"] --&gt; sent["eds.sentences()"]
     sent --&gt; norm["eds.normalizer()"]
     norm --&gt; match{"pipe ?"}
-    match --&gt;|"oui"| pipe["eds.nom_du_pipe()"]
+    match --&gt;|"oui"| pipe["eds.pipe_1(), eds.pipe_2(), ..."]
     match --&gt;|"non"| matcher["eds.matcher(regex, attr='NORM')"]
     pipe --&gt; quals["qualificatifs&lt;br/&gt;eds.negation, eds.hypothesis, ..."]
     matcher --&gt; quals</code></pre>
 <ul>
 <li><strong><code>eds.normalizer</code></strong> produit l'attribut <code>NORM</code> (minuscules, sans accents, guillemets et espaces
   normalisés). Le <code>matcher</code> regex travaille sur <code>NORM</code> : un motif accentué ne correspond jamais.</li>
-<li><strong><code>get_regex_and_pipe</code></strong> : si <code>value</code> contient une seule entrée <code>edsnlp.xxx</code>, le pipeline <code>xxx</code> de
-  <code>edsnlp.pipes</code> est ajouté à la place du matcher ; sinon les valeurs sont combinées en
-  <code>(?i)(v1|v2|…)</code>.</li>
+<li><strong><code>get_regex_and_pipe</code></strong> : si toutes les entrées de <code>value</code> sont de la forme <code>edsnlp.xxx</code>
+  (ex. <code>edsnlp.diabetes|edsnlp.ckd</code>), chaque pipeline <code>xxx</code> de <code>edsnlp.pipes</code> est ajouté à la place
+  du matcher, et la colonne <code>label</code> indique quel pipeline a produit l'entité ; sinon les valeurs sont
+  combinées en <code>(?i)(v1|v2|…)</code>. Mélanger des entrées <code>edsnlp.xxx</code> et des regex est refusé à la
+  validation.</li>
 <li><strong>Qualificatifs</strong> : chaque nom de <code>qualifiers</code> est un composant <code>edsnlp.pipes</code> ajouté avec une liste
   de terminaisons étendue (<code>terminations.termination + ["\n-", "\n\t-"]</code>), pour que les puces de
   liste bornent la portée d'une négation.</li>
@@ -2554,7 +2556,9 @@ instanciation d'un <code>RegexProcessor</code> (sans conséquence fonctionnelle 
    <code>map_pipeline(nlp)</code> avec le backend <strong>multiprocessing</strong> et une barre de progression.</li>
 <li>Conversion des entités (<code>ents</code>) en dictionnaires, avec les qualificatifs et l'attribut de sortie
    (<code>lexical_variant</code> par défaut, ou un attribut personnalisé passé via
-   <code>output_span_attribute_and_dtype</code>, comme <code>PA</code> pour <code>PaquetAnnees</code>).</li>
+   <code>output_span_attribute_and_dtype</code>, comme <code>PA</code> pour <code>PaquetAnnees</code>). La fonction
+   <code>ents_with_context</code> ajoute à chaque entité un <code>context</code> : les 2 phrases avant et après l'entité
+   (phrases découpées par <code>eds.sentences</code>), l'entité étant encadrée par <code>&lt;&lt;&lt;</code> et <code>&gt;&gt;&gt;</code>.</li>
 <li>Écriture en Polars via <code>LenientPolarsWriter</code>.</li>
 <li>Si aucune entité n'est trouvée, un DataFrame vide au bon schéma est construit.</li>
 <li>Les entités portant <strong>un</strong> qualificatif vrai sont retirées :
@@ -2563,7 +2567,7 @@ instanciation d'un <code>RegexProcessor</code> (sans conséquence fonctionnelle 
    <code>.unique()</code>.</li>
 </ol>
 <p>Le résultat contient une ligne par entité : <code>patient_id</code>, l'identifiant du document, <code>start</code>, <code>end</code>,
-<code>label</code>, les qualificatifs et la colonne de sortie. Les blocs y joignent ensuite leurs dates
+<code>label</code>, les qualificatifs, <code>context</code> et la colonne de sortie. Les blocs y joignent ensuite leurs dates
 (ex. <code>RegexConsultation</code> joint <code>consultation_start_datetime</code> / <code>consultation_end_datetime</code>,
 <code>RegexDocuments</code> joint <code>document_datetime</code>).</p>
 <h2 id="lenientpolarswriter"><code>LenientPolarsWriter</code><a class="headerlink" href="https://ipsosante.github.io/requipso/main/technique/nlp/#lenientpolarswriter" title="Permanent link">&para;</a></h2>

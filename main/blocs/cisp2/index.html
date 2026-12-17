@@ -2647,7 +2647,7 @@
 </tr>
 <tr>
 <td><code>patient_condition</code></td>
-<td><code>patient_id</code>, <code>patient_condition_id</code>, <code>patient_observation_id</code>, <code>condition_concept_id</code>, <code>condition_concept_type</code></td>
+<td><code>patient_id</code>, <code>patient_condition_id</code>, <code>patient_observation_id</code>, <code>condition_concept_id</code>, <code>condition_concept_type</code>, <code>discarded</code></td>
 <td>Pathologies reconnues dans les antécédents.</td>
 </tr>
 <tr>
@@ -2667,7 +2667,8 @@
 <li>Les codes CISP2 qui <strong>commencent par</strong> l'un des codes de <code>value</code> sont sélectionnés (<code>T9</code> trouve
    <code>T90</code>, <code>T93</code>…). La recherche respecte les majuscules.</li>
 <li>Ils sont traduits en pathologies ipso, puis les antécédents correspondants des patients sont gardés
-   (type <code>pathology</code>, rubriques antécédents médicaux, chirurgicaux ou gynécologiques).</li>
+   (type <code>pathology</code>, rubriques antécédents médicaux, chirurgicaux ou gynécologiques, hors
+   antécédents écartés par le NLP car niés ou hypothétiques : <code>discarded</code>).</li>
 <li><code>x</code> = le code CISP2 ; <code>agg_func = COUNT(x)</code> compte les antécédents trouvés.</li>
 <li><code>start_date</code> / <code>end_date</code> = plus ancienne / plus récente date associée à l'antécédent.</li>
 </ol>

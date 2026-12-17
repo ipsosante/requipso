@@ -32,14 +32,14 @@ Le fonctionnement des motifs, des pipelines `edsnlp.xxx` et des qualificatifs es
 
 #### Paramètres communs
 
-| Colonne du Sheet       | Valeur par défaut    | Rôle                                                                                          |
-| ---------------------- | -------------------- | --------------------------------------------------------------------------------------------- |
-| `value`                | vide = pas de filtre | regex / Liste de regex / pipe edsnlp (e.g. 'edsnlp.diabetes') à appliquer. (type `list[str]`) |
-| `agg_func`             | `COUNT(x)`           | Agrégation des événements par patient (colonne `agg_func`).                                   |
-| `post_func`            | `x>=1`               | Transformation finale de la valeur patient (colonne `post_func`).                             |
-| `date_sql`             | —                    | Filtre temporel sur `start_date` / `end_date` / `reference_date`.                             |
-| `reference_date_block` | —                    | Bloc antérieur fournissant une date de référence par patient.                                 |
-| `reference_date_sql`   | —                    | Calcul de la date de référence à partir des dates du bloc référencé.                          |
+| Colonne du Sheet       | Valeur par défaut    | Rôle                                                                                |
+| ---------------------- | -------------------- | ----------------------------------------------------------------------------------- |
+| `value`                | vide = pas de filtre | regex / Liste de regex / pipe(s) edsnlp (e.g. 'edsnlp.diabetes' ou 'edsnlp.diabetes |
+| `agg_func`             | `COUNT(x)`           | Agrégation des événements par patient (colonne `agg_func`).                         |
+| `post_func`            | `x>=1`               | Transformation finale de la valeur patient (colonne `post_func`).                   |
+| `date_sql`             | —                    | Filtre temporel sur `start_date` / `end_date` / `reference_date`.                   |
+| `reference_date_block` | —                    | Bloc antérieur fournissant une date de référence par patient.                       |
+| `reference_date_sql`   | —                    | Calcul de la date de référence à partir des dates du bloc référencé.                |
 
 #### Paramètres spécifiques
 
