@@ -91,3 +91,22 @@ une étape :
 !!! danger "Données identifiantes"
     Ce fichier permet de retrouver les patients dans le dossier médical. Il doit être manipulé et
     stocké selon les règles de protection des données de santé en vigueur.
+
+## 5. Sauvegarder une cohorte
+
+La section **Sauvegarder une cohorte** écrit toutes les tables RED, restreintes aux patients retenus
+à une étape, dans un dossier de votre ordinateur :
+
+1. **« choisir l'étape »** : une étape de l'onglet `Inclusion` ;
+2. **« choisir le dossier local où créer la cohorte »** : le dossier parent ;
+3. **« nom du dossier de la cohorte »** (optionnel) : par défaut `<google sheet>_<étape>` ;
+4. **« sauvegarder la cohorte »** : crée le dossier et y écrit un fichier parquet par table.
+
+Le dossier obtenu a la même structure que les données d'origine : il peut être choisi comme dossier
+de données lors d'un prochain lancement. Si une fraction de patients est sélectionnée, seule cette
+fraction est sauvegardée.
+
+!!! danger "Données de santé"
+    La cohorte contient des données de santé à caractère personnel. Choisissez un dossier conforme
+    aux règles de protection des données de santé en vigueur, et ne la copiez pas hors de cet
+    environnement.

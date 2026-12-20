@@ -613,7 +613,70 @@ def _(data, get_patient_list, mo, shuffle_key_input, step_dropdown):
 
 
 @app.cell
-def _():
+def _(Path, get_success_descriptive, inclusion, mo):
+    mo.stop(not get_success_descriptive())
+
+    cohort_step_dropdown = mo.ui.dropdown(
+        options=list(inclusion.steps_names.keys()),
+        label="choisir l'étape",
+    )
+    cohort_parent_browser = mo.ui.file_browser(
+        initial_path=Path.home(),
+        selection_mode="directory",
+        multiple=False,
+        label="choisir le dossier local où créer la cohorte",
+    )
+    cohort_name_input = mo.ui.text(
+        label="nom du dossier de la cohorte",
+        placeholder="<google sheet>_<étape>",
+    )
+    save_cohort_button = mo.ui.run_button(
+        label="sauvegarder la cohorte",
+        tooltip="écrit toutes les tables, restreintes aux patients de l'étape",
+    )
+
+    mo.vstack(
+        [
+            mo.md("### Sauvegarder une cohorte"),
+            cohort_step_dropdown,
+            cohort_parent_browser,
+            cohort_name_input,
+            save_cohort_button,
+        ]
+    )
+    return (
+        cohort_name_input,
+        cohort_parent_browser,
+        cohort_step_dropdown,
+        save_cohort_button,
+    )
+
+
+@app.cell
+def _(
+    cohort_name_input,
+    cohort_parent_browser,
+    cohort_step_dropdown,
+    data,
+    mo,
+    save_cohort_button,
+    sheet_name,
+):
+    mo.stop(not save_cohort_button.value)
+    mo.stop(
+        not (cohort_step_dropdown.value and cohort_parent_browser.value),
+        mo.md("choisir l'étape et le dossier local pour sauvegarder la cohorte"),
+    )
+
+    cohort_name = (
+        cohort_name_input.value.strip() or f"{sheet_name}_{cohort_step_dropdown.value}"
+    )
+    cohort_dir = cohort_parent_browser.path(0) / cohort_name
+
+    with mo.status.spinner(title=f"sauvegarde de la cohorte dans {cohort_dir} ..."):
+        data.save_cohort(cohort_dir, cohort_step_dropdown.value)
+
+    mo.md(f"**Cohorte sauvegardée** dans `{cohort_dir}`")
     return
 
 

@@ -51,6 +51,7 @@ class LocalIO(BaseIO[Path]):
 
     def write_table(self, table_name: str, table: pl.DataFrame) -> None:
         table_path = self.path_from_table_name(table_name)
+        table_path.parent.mkdir(parents=True, exist_ok=True)
         table.write_parquet(table_path)
 
 

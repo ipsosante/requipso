@@ -69,6 +69,18 @@ data.all_results["adultes"]["events"]  # une ligne par événement : patient_id,
 
 `data.reset()` vide `all_results` ; l'application l'appelle avant chaque nouveau calcul d'inclusion.
 
+### Sauvegarder une cohorte : `save_cohort`
+
+```python
+data.save_cohort("/chemin/vers/cohorte", "adultes")
+```
+
+Écrit toutes les tables (celles de la source et celles déjà chargées dans `data.data`) dans un
+dossier **local** (un chemin `s3://` lève une `ValueError`), restreintes aux patients pour lesquels `all_results[étape]["post"]` est vrai. Les
+tables sans colonne `patient_id` sont copiées entières. Le dossier cible obtient ainsi la même
+structure que la source et peut être relu avec `Data(chemin)`. L'étape doit avoir été calculée
+(sinon `ValueError`), et le chemin cible ne peut pas être celui de la source.
+
 ## Entrées / sorties : `io.py`
 
 `Data` délègue la lecture à un `BaseIO`, choisi selon le chemin :

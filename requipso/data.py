@@ -7,6 +7,12 @@ import polars as pl
 from requipso.io import S3IO, BaseIO, LocalIO
 
 
+def make_io(data_path: Path | str) -> BaseIO:
+    if isinstance(data_path, str) and data_path.startswith("s3://"):
+        return S3IO(data_path)
+    return LocalIO(data_path)
+
+
 class Data:
     def __init__(
         self,
@@ -20,10 +26,7 @@ class Data:
         self.data: dict[str, pl.DataFrame] = {}
         self._known_tables: set[str] | None = None
 
-        if isinstance(data_path, str) and data_path.startswith("s3://"):
-            self.io = S3IO(data_path)
-        else:
-            self.io = LocalIO(data_path)
+        self.io = make_io(data_path)
 
         self.all_results: defaultdict[str, dict[str, Any]] = defaultdict(dict)
         self.setup_patient_ids(patient_ids)
@@ -91,3 +94,36 @@ class Data:
 
     def reset(self) -> None:
         self.all_results = defaultdict(dict)
+
+    def save_cohort(self, path: Path | str, step_name: str) -> None:
+        """Write every table, restricted to the patients passing ``step_name``, to ``path``.
+
+        Tables without a ``patient_id`` column are written whole.
+        """
+        if "post" not in self.all_results.get(step_name, {}):
+            raise ValueError(f"step_name {step_name} not found in data.all_results")
+
+        if isinstance(path, str) and path.startswith("s3://"):
+            raise ValueError("A cohort can only be saved to a local path")
+
+        out_io = LocalIO(path)
+        if (
+            isinstance(self.io, LocalIO)
+            and out_io.data_path.resolve() == self.io.data_path.resolve()
+        ):
+            raise ValueError("Cannot save a cohort over the source data")
+
+        cohort_ids = (
+            self.all_results[step_name]["post"]
+            .filter(pl.col(step_name))
+            .get_column("patient_id")
+        )
+
+        for table_name in sorted(self._table_names() | set(self.data)):
+            if table_name in self.data:
+                table = self.data[table_name]
+            else:
+                table = self._read_table(table_name)
+            if "patient_id" in table.columns:
+                table = table.filter(pl.col("patient_id").is_in(cohort_ids))
+            out_io.write_table(table_name, table)
