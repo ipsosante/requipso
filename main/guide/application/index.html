@@ -797,6 +797,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="https://ipsosante.github.io/requipso/main/guide/application/#5-sauvegarder-une-cohorte" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Sauvegarder une cohorte
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2544,6 +2555,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="https://ipsosante.github.io/requipso/main/guide/application/#5-sauvegarder-une-cohorte" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Sauvegarder une cohorte
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2654,6 +2676,24 @@ une étape :</p>
 <p class="admonition-title">Données identifiantes</p>
 <p>Ce fichier permet de retrouver les patients dans le dossier médical. Il doit être manipulé et
 stocké selon les règles de protection des données de santé en vigueur.</p>
+</div>
+<h2 id="5-sauvegarder-une-cohorte">5. Sauvegarder une cohorte<a class="headerlink" href="https://ipsosante.github.io/requipso/main/guide/application/#5-sauvegarder-une-cohorte" title="Permanent link">&para;</a></h2>
+<p>La section <strong>Sauvegarder une cohorte</strong> écrit toutes les tables RED, restreintes aux patients retenus
+à une étape, dans un dossier de votre ordinateur :</p>
+<ol>
+<li><strong>« choisir l'étape »</strong> : une étape de l'onglet <code>Inclusion</code> ;</li>
+<li><strong>« choisir le dossier local où créer la cohorte »</strong> : le dossier parent ;</li>
+<li><strong>« nom du dossier de la cohorte »</strong> (optionnel) : par défaut <code>&lt;google sheet&gt;_&lt;étape&gt;</code> ;</li>
+<li><strong>« sauvegarder la cohorte »</strong> : crée le dossier et y écrit un fichier parquet par table.</li>
+</ol>
+<p>Le dossier obtenu a la même structure que les données d'origine : il peut être choisi comme dossier
+de données lors d'un prochain lancement. Si une fraction de patients est sélectionnée, seule cette
+fraction est sauvegardée.</p>
+<div class="admonition danger">
+<p class="admonition-title">Données de santé</p>
+<p>La cohorte contient des données de santé à caractère personnel. Choisissez un dossier conforme
+aux règles de protection des données de santé en vigueur, et ne la copiez pas hors de cet
+environnement.</p>
 </div>
 
 

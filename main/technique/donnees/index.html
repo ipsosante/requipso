@@ -2140,6 +2140,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="https://ipsosante.github.io/requipso/main/technique/donnees/#sauvegarder-une-cohorte-save_cohort" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sauvegarder une cohorte : save_cohort
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2495,6 +2506,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="https://ipsosante.github.io/requipso/main/technique/donnees/#sauvegarder-une-cohorte-save_cohort" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sauvegarder une cohorte : save_cohort
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2685,6 +2707,14 @@ possibles des énumérations et des statistiques de remplissage, est disponible 
 </tbody>
 </table>
 <p><code>data.reset()</code> vide <code>all_results</code> ; l'application l'appelle avant chaque nouveau calcul d'inclusion.</p>
+<h3 id="sauvegarder-une-cohorte-save_cohort">Sauvegarder une cohorte : <code>save_cohort</code><a class="headerlink" href="https://ipsosante.github.io/requipso/main/technique/donnees/#sauvegarder-une-cohorte-save_cohort" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="https://ipsosante.github.io/requipso/main/technique/donnees/#__codelineno-2-1"></a><span class="n">data</span><span class="o">.</span><span class="n">save_cohort</span><span class="p">(</span><span class="s2">&quot;/chemin/vers/cohorte&quot;</span><span class="p">,</span> <span class="s2">&quot;adultes&quot;</span><span class="p">)</span>
+</code></pre></div>
+<p>Écrit toutes les tables (celles de la source et celles déjà chargées dans <code>data.data</code>) dans un
+dossier <strong>local</strong> (un chemin <code>s3://</code> lève une <code>ValueError</code>), restreintes aux patients pour lesquels <code>all_results[étape]["post"]</code> est vrai. Les
+tables sans colonne <code>patient_id</code> sont copiées entières. Le dossier cible obtient ainsi la même
+structure que la source et peut être relu avec <code>Data(chemin)</code>. L'étape doit avoir été calculée
+(sinon <code>ValueError</code>), et le chemin cible ne peut pas être celui de la source.</p>
 <h2 id="entrees-sorties-iopy">Entrées / sorties : <code>io.py</code><a class="headerlink" href="https://ipsosante.github.io/requipso/main/technique/donnees/#entrees-sorties-iopy" title="Permanent link">&para;</a></h2>
 <p><code>Data</code> délègue la lecture à un <code>BaseIO</code>, choisi selon le chemin :</p>
 <table>
