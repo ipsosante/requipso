@@ -6,22 +6,23 @@ Les données sont un export de la base **RED** : un fichier parquet par table (`
 
 Les tables utilisées par les blocs actuels :
 
-| Table                                         | Contenu                                                          | Blocs                                                                      |
-| --------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| `patient`                                     | Une ligne par patient : naissance, décès, genre, code postal.    | `Age`, `EstVivant`, `Genre`, `Departement`, `CodePostal`, `Biometry` (IMC) |
-| `consultation`                                | Consultations, motifs, statuts, textes libres.                   | `Consultations`, `RegexConsultation`                                       |
-| `medical_center`                              | Centres ipso.                                                    | `Consultations`                                                            |
-| `health_professional`                         | Professionnels de santé.                                         | `Consultations`                                                            |
-| `regular_doctor_history`                      | Périodes de médecin traitant (MT / MTR).                         | `MedecinTraitant`                                                          |
-| `biometry`                                    | Mesures biométriques.                                            | `Biometry`                                                                 |
-| `form`, `form_answer`                         | Formulaires remplis par les patients et leurs réponses (scores). | `Formulaire`                                                               |
-| `patient_ald`                                 | Affections de longue durée.                                      | `ALD`                                                                      |
-| `patient_insurance`                           | Droits d'assurance maladie.                                      | `Insurance`                                                                |
-| `drug_prescription`, `drug_posology`          | Prescriptions et posologies.                                     | `PrescriptionATC`                                                          |
-| `patient_observation`                         | Rubriques texte du dossier (antécédents, mode de vie…).          | `RegexPatientObservation`, `CIM10`, `CISP2`, `PaquetAnnees`                |
-| `patient_condition`, `patient_condition_date` | Pathologies reconnues dans les antécédents et leurs dates.       | `CIM10`, `CISP2`                                                           |
-| `concept`, `concept_relationship`             | Terminologies (CIM10, CISP2, ipso) et correspondances.           | `CIM10`, `CISP2`                                                           |
-| `smoking`                                     | Tabagisme structuré.                                             | `PaquetAnnees`                                                             |
+| Table                                         | Contenu                                                                       | Blocs                                                                      |
+| --------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `patient`                                     | Une ligne par patient : naissance, décès, genre, code postal.                 | `Age`, `EstVivant`, `Genre`, `Departement`, `CodePostal`, `Biometry` (IMC) |
+| `consultation`                                | Consultations, motifs, statuts, textes libres.                                | `Consultations`, `RegexConsultation`                                       |
+| `document`                                    | Documents du dossier (courriers, comptes rendus, ordonnances…) et leur texte. | `RegexDocuments`                                                           |
+| `medical_center`                              | Centres ipso.                                                                 | `Consultations`                                                            |
+| `health_professional`                         | Professionnels de santé.                                                      | `Consultations`, `RegexDocuments`                                          |
+| `regular_doctor_history`                      | Périodes de médecin traitant (MT / MTR).                                      | `MedecinTraitant`                                                          |
+| `biometry`                                    | Mesures biométriques.                                                         | `Biometry`                                                                 |
+| `form`, `form_answer`                         | Formulaires remplis par les patients et leurs réponses (scores).              | `Formulaire`                                                               |
+| `patient_ald`                                 | Affections de longue durée.                                                   | `ALD`                                                                      |
+| `patient_insurance`                           | Droits d'assurance maladie.                                                   | `Insurance`                                                                |
+| `drug_prescription`, `drug_posology`          | Prescriptions et posologies.                                                  | `PrescriptionATC`                                                          |
+| `patient_observation`                         | Rubriques texte du dossier (antécédents, mode de vie…).                       | `RegexPatientObservation`, `CIM10`, `CISP2`, `PaquetAnnees`                |
+| `patient_condition`, `patient_condition_date` | Pathologies reconnues dans les antécédents et leurs dates.                    | `CIM10`, `CISP2`                                                           |
+| `concept`, `concept_relationship`             | Terminologies (CIM10, CISP2, ipso) et correspondances.                        | `CIM10`, `CISP2`                                                           |
+| `smoking`                                     | Tabagisme structuré.                                                          | `PaquetAnnees`                                                             |
 
 Toutes les tables patient-dépendantes ont une colonne `patient_id`.
 
@@ -48,14 +49,24 @@ data.get_table("consultation")
 ```
 data.all_results["adultes"]["post"]    # une ligne par patient : patient_id, adultes
 data.all_results["adultes"]["dates"]   # une ligne par événement : patient_id, adultes, start_date, end_date
+data.all_results["adultes"]["events"]  # une ligne par événement : patient_id, adultes, [start_date, end_date], context, produces_value
 ```
 
-| Clé       | Contenu                                                                                                                                                | Présent                          |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
-| `"post"`  | Valeur finale par patient, après agrégation et `post_func`. Pour un `CombinedBlock`, contient aussi les colonnes des sous-blocs.                       | Toujours                         |
-| `"dates"` | Événements datés retenus après `date_sql` (dates converties en `pl.Date`). Dans le pipeline d'inclusion, restreint aux patients ayant franchi l'étape. | Seulement si le bloc a des dates |
+| Clé        | Contenu                                                                                                                                                                                                                                                                                                      | Présent                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
+| `"post"`   | Valeur finale par patient, après agrégation et `post_func`. Pour un `CombinedBlock`, contient aussi les colonnes des sous-blocs.                                                                                                                                                                             | Toujours                         |
+| `"dates"`  | Événements datés retenus après `date_sql` (dates converties en `pl.Date`). Dans le pipeline d'inclusion, restreint aux patients ayant franchi l'étape.                                                                                                                                                       | Seulement si le bloc a des dates |
+| `"events"` | Événements retenus après `date_sql`, avant agrégation, avec leur `context` (texte destiné à la relecture humaine) et `produces_value`. Couvre tous les patients d'entrée du bloc. Voir [Contexte de relecture](https://ipsosante.github.io/requipso/latest/technique/blocs-internes/#contexte-de-relecture). | Blocs `TableBlock` uniquement    |
 
 `data.reset()` vide `all_results` ; l'application l'appelle avant chaque nouveau calcul d'inclusion.
+
+### Sauvegarder une cohorte : `save_cohort`
+
+```
+data.save_cohort("/chemin/vers/cohorte", "adultes")
+```
+
+Écrit toutes les tables (celles de la source et celles déjà chargées dans `data.data`) dans un dossier **local** (un chemin `s3://` lève une `ValueError`), restreintes aux patients pour lesquels `all_results[étape]["post"]` est vrai. Les tables sans colonne `patient_id` sont copiées entières. Le dossier cible obtient ainsi la même structure que la source et peut être relu avec `Data(chemin)`. L'étape doit avoir été calculée (sinon `ValueError`), et le chemin cible ne peut pas être celui de la source.
 
 ## Entrées / sorties : `io.py`
 

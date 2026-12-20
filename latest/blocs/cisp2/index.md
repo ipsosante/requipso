@@ -16,18 +16,18 @@ Recherche dans les **antécédents** du patient les pathologies correspondant à
 
 ## Données utilisées
 
-| Table                    | Colonnes                                                                                                         | Rôle                                                         |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `concept`                | `concept_id`, `concept_code`, `concept_vocabulary`                                                               | Codes CISP2 (`cisp`) et pathologies ipso (`ipso_pathology`). |
-| `concept_relationship`   | `concept_id_1`, `concept_id_2`                                                                                   | Correspondance CISP2 → pathologie ipso.                      |
-| `patient_condition`      | `patient_id`, `patient_condition_id`, `patient_observation_id`, `condition_concept_id`, `condition_concept_type` | Pathologies reconnues dans les antécédents.                  |
-| `patient_observation`    | `patient_observation_id`, `patient_observation_label`                                                            | Rubrique du dossier où l'antécédent est écrit.               |
-| `patient_condition_date` | `patient_condition_id`, `patient_condition_date`                                                                 | Dates associées à chaque antécédent.                         |
+| Table                    | Colonnes                                                                                                                      | Rôle                                                         |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `concept`                | `concept_id`, `concept_code`, `concept_vocabulary`                                                                            | Codes CISP2 (`cisp`) et pathologies ipso (`ipso_pathology`). |
+| `concept_relationship`   | `concept_id_1`, `concept_id_2`                                                                                                | Correspondance CISP2 → pathologie ipso.                      |
+| `patient_condition`      | `patient_id`, `patient_condition_id`, `patient_observation_id`, `condition_concept_id`, `condition_concept_type`, `discarded` | Pathologies reconnues dans les antécédents.                  |
+| `patient_observation`    | `patient_observation_id`, `patient_observation_label`                                                                         | Rubrique du dossier où l'antécédent est écrit.               |
+| `patient_condition_date` | `patient_condition_id`, `patient_condition_date`                                                                              | Dates associées à chaque antécédent.                         |
 
 ## Détail du calcul
 
 1. Les codes CISP2 qui **commencent par** l'un des codes de `value` sont sélectionnés (`T9` trouve `T90`, `T93`…). La recherche respecte les majuscules.
-1. Ils sont traduits en pathologies ipso, puis les antécédents correspondants des patients sont gardés (type `pathology`, rubriques antécédents médicaux, chirurgicaux ou gynécologiques).
+1. Ils sont traduits en pathologies ipso, puis les antécédents correspondants des patients sont gardés (type `pathology`, rubriques antécédents médicaux, chirurgicaux ou gynécologiques, hors antécédents écartés par le NLP car niés ou hypothétiques : `discarded`).
 1. `x` = le code CISP2 ; `agg_func = COUNT(x)` compte les antécédents trouvés.
 1. `start_date` / `end_date` = plus ancienne / plus récente date associée à l'antécédent.
 

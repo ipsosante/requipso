@@ -16,10 +16,11 @@ Renvoie la **réponse principale** (le score final) d'un formulaire rempli par l
 
 ## Données utilisées
 
-| Table         | Colonnes                                                  |
-| ------------- | --------------------------------------------------------- |
-| `form`        | `form_id`, `patient_id`, `form_name`, `form_completed_at` |
-| `form_answer` | `form_id`, `form_answer_label`, `form_answer_value`       |
+| Table                 | Colonnes                                                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `form`                | `form_id`, `patient_id`, `health_professional_id`, `form_name`, `form_completed_at`                                            |
+| `form_answer`         | `form_id`, `form_answer_id`, `form_answer_label`, `form_answer_value`                                                          |
+| `health_professional` | `health_professional_id`, `health_professional_first_name`, `health_professional_last_name` (contexte de relecture uniquement) |
 
 ## Détail du calcul
 
